@@ -239,16 +239,44 @@ header>div:last-child{position:absolute;right:5%;top:18px;width:auto;text-align:
 .type-steel{background:#B7B7CE!important;color:#28283a!important}
 .type-fairy{background:#D685AD!important;color:#3c1e2d!important}
 
+
+/* Centered GO IV Rank brand logo */
+.site-header{
+ position:relative;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ min-height:150px;
+ padding:14px 90px;
+}
+.site-header .site-logo{
+ display:block;
+ width:min(660px,78vw);
+ max-height:190px;
+ height:auto;
+ object-fit:contain;
+}
+.site-header .language-selector{
+ position:absolute;
+ right:5%;
+ top:50%;
+ transform:translateY(-50%);
+ white-space:nowrap;
+ font-size:14px;
+}
+@media(max-width:700px){
+ .site-header{min-height:105px;padding:35px 12px 12px}
+ .site-header .site-logo{width:min(100%,520px);max-height:120px}
+ .site-header .language-selector{top:8px;right:14px;transform:none;font-size:12px}
+}
+
 </style>
 </head>
 <body>
 
-<header>
-<div>
-<div class="logo">GO IV Rank</div>
-<div class="subtitle">Pokémon GO PvP IV Calculator</div>
-</div>
-<div>🌐 English</div>
+<header class="site-header">
+<img class="site-logo" src="go-iv-rank-logo.png" alt="GO IV Rank – Pokémon GO PvP IV Calculator">
+<div class="language-selector">🌐 English</div>
 </header>
 
 <main>
