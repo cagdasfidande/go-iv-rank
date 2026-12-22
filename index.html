@@ -239,49 +239,21 @@ header>div:last-child{position:absolute;right:5%;top:18px;width:auto;text-align:
 .type-steel{background:#B7B7CE!important;color:#28283a!important}
 .type-fairy{background:#D685AD!important;color:#3c1e2d!important}
 
-
-/* Centered GO IV Rank brand logo */
-.site-header{
- position:relative;
- display:flex;
- justify-content:center;
- align-items:center;
- min-height:150px;
- padding:14px 90px;
-}
-.site-header .site-logo{
- display:block;
- width:min(660px,78vw);
- max-height:190px;
- height:auto;
- object-fit:contain;
-}
-.site-header .language-selector{
- position:absolute;
- right:5%;
- top:50%;
- transform:translateY(-50%);
- white-space:nowrap;
- font-size:14px;
-}
-@media(max-width:700px){
- .site-header{min-height:105px;padding:35px 12px 12px}
- .site-header .site-logo{width:min(100%,520px);max-height:120px}
- .site-header .language-selector{top:8px;right:14px;transform:none;font-size:12px}
-}
-
 </style>
 </head>
 <body>
 
-<header class="site-header">
-<img class="site-logo" src="go-iv-rank-logo.png" alt="GO IV Rank – Pokémon GO PvP IV Calculator">
-<div class="language-selector">🌐 English</div>
+<header>
+<div>
+<div class="logo">GO IV Rank</div>
+<div class="subtitle">Pokémon GO PvP IV Calculator</div>
+</div>
+<select id="languageSelect" style="background:#101827;color:white;border:1px solid #40516a;border-radius:8px;padding:9px"><option value="en">🌐 English</option><option value="de">🇩🇪 Deutsch</option><option value="tr">🇹🇷 Türkçe</option><option value="es">🇪🇸 Español</option></select>
 </header>
 
 <main>
 <section class="panel">
-<h2>Pokémon Search</h2>
+<h2 id="uSearch">Pokémon Search</h2>
 <div class="search-container">
 <input type="text" id="pokemonSearch" placeholder="Search Pokémon..." autocomplete="off">
 <div id="results"></div>
@@ -289,38 +261,38 @@ header>div:last-child{position:absolute;right:5%;top:18px;width:auto;text-align:
 </section>
 
 <section class="panel">
-<h2>Pokémon Information</h2>
+<h2 id="uInfo">Pokémon Information</h2>
 <div id="pokemonInfo">
-<p class="placeholder">Select a Pokémon to see its information.</p>
+<p class="placeholder" id="uInfoPrompt">Select a Pokémon to see its information.</p>
 </div>
 
 <div id="evolutionSection" style="display:none;margin-top:30px">
-<h3 style="color:#65d6a5">Evolution Family</h3>
+<h3 id="uEvolution" style="color:#65d6a5">Evolution Family</h3>
 <div id="evolutionList" class="evolution-list"></div>
 </div>
 
 <div id="regionalSection" style="display:none;margin-top:30px">
-<h3 style="color:#9be5f5">Regional Forms</h3>
+<h3 id="uRegional" style="color:#9be5f5">Regional Forms</h3>
 <div id="regionalList"></div>
 </div>
 </section>
 
 <div class="workspace-grid">
 <section class="panel" id="calculatorPanel">
-<h2>IV Calculator</h2>
+<h2 id="uCalculator">IV Calculator</h2>
 <p class="placeholder" id="calculatorPrompt">Select a Pokémon first, then enter its IV values.</p>
 <div class="iv-grid">
-  <div class="iv-field"><label for="attackIV">Attack IV (0–15)</label><input id="attackIV" type="number" min="0" max="15" placeholder=""></div>
-  <div class="iv-field"><label for="defenseIV">Defense IV (0–15)</label><input id="defenseIV" type="number" min="0" max="15" placeholder=""></div>
-  <div class="iv-field"><label for="hpIV">HP IV (0–15)</label><input id="hpIV" type="number" min="0" max="15" placeholder=""></div>
+  <div class="iv-field"><label for="attackIV" id="uAttack">Attack IV (0–15)</label><input id="attackIV" type="number" min="0" max="15" placeholder=""></div>
+  <div class="iv-field"><label for="defenseIV" id="uDefense">Defense IV (0–15)</label><input id="defenseIV" type="number" min="0" max="15" placeholder=""></div>
+  <div class="iv-field"><label for="hpIV" id="uHp">HP IV (0–15)</label><input id="hpIV" type="number" min="0" max="15" placeholder=""></div>
 </div>
 <button class="primary-button" id="calculateButton" type="button" disabled>Calculate IV Rank</button>
-<div class="iv-hint">Enter the three IV values shown in Pokémon GO. Each value must be between 0 and 15.</div>
+<div class="iv-hint" id="uHint">Enter the three IV values shown in Pokémon GO. Each value must be between 0 and 15.</div>
 <div id="calcError" class="calc-error"></div>
 </section>
 
 <section class="panel" id="leaguePanel">
-<h2>League Results</h2>
+<h2 id="uLeague">League Results</h2>
 <p class="placeholder" id="leaguePrompt">Your Pokémon's league ranking will appear here after calculation.</p>
 <div class="league-tabs" id="leagueTabs">
   <button class="league-tab active" data-league="Great League">Great League</button>
@@ -333,10 +305,38 @@ header>div:last-child{position:absolute;right:5%;top:18px;width:auto;text-align:
 </div>
 </main>
 
-<footer>GO IV Rank – Pokémon GO IV Calculator</footer>
+<footer id="uFooter">GO IV Rank – Pokémon GO IV Calculator</footer>
 
 <script src="app.js"></script>
 <script>
+
+const words={
+en:["Pokémon Search","Pokémon Information","Select a Pokémon to see its information.","Evolution Family","Regional Forms","IV Calculator","League Results","Enter the three IV values shown in Pokémon GO. Each value must be between 0 and 15.","Attack IV (0–15)","Defense IV (0–15)","HP IV (0–15)","Calculate IV Rank","Your Pokémon's league ranking will appear here after calculation.","Search Pokémon...","No Pokémon found.","Please enter whole numbers from 0 to 15 for all three IV values.","Please select a Pokémon first.","Calculating...","Type Matchups","Weaknesses","Resistances","None","YOUR POKÉMON","Top 30","Rank","Level","Attack","Defense","Stamina","Overall","Great League","Ultra League","Master League","Little Cup"],
+de:["Pokémon-Suche","Pokémon-Informationen","Wähle ein Pokémon aus, um seine Informationen zu sehen.","Entwicklungsfamilie","Regionalformen","IV-Rechner","Liga-Ergebnisse","Gib die drei IV-Werte aus Pokémon GO ein. Jeder Wert muss zwischen 0 und 15 liegen.","Angriffs-IV (0–15)","Verteidigungs-IV (0–15)","KP-IV (0–15)","IV-Rang berechnen","Die Liga-Rangliste deines Pokémon erscheint nach der Berechnung hier.","Pokémon suchen...","Kein Pokémon gefunden.","Bitte gib für alle drei IV-Werte ganze Zahlen zwischen 0 und 15 ein.","Bitte wähle zuerst ein Pokémon aus.","Wird berechnet...","Typen-Matchups","Schwächen","Resistenzen","Keine","DEIN POKÉMON","Top 30","Rang","Level","Angriff","Verteidigung","Ausdauer","Gesamt","Superliga","Hyperliga","Meisterliga","Kleine Liga"],
+tr:["Pokémon Arama","Pokémon Bilgileri","Bilgilerini görmek için bir Pokémon seç.","Evrim Ailesi","Bölgesel Formlar","IV Hesaplayıcı","Lig Sonuçları","Pokémon GO'da gördüğün üç IV değerini gir. Her değer 0 ile 15 arasında olmalıdır.","Saldırı IV (0–15)","Savunma IV (0–15)","HP IV (0–15)","IV Sıralamasını Hesapla","Hesaplamadan sonra Pokémon'un lig sıralaması burada görünecek.","Pokémon ara...","Pokémon bulunamadı.","Lütfen üç IV değerinin tamamı için 0 ile 15 arasında tam sayı gir.","Lütfen önce bir Pokémon seç.","Hesaplanıyor...","Tür Eşleşmeleri","Zayıflıklar","Dirençler","Yok","POKÉMON'UN","İlk 30","Sıra","Seviye","Saldırı","Savunma","Dayanıklılık","Genel","Büyük Lig","Ultra Lig","Usta Lig","Küçük Kupa"],
+es:["Buscar Pokémon","Información del Pokémon","Selecciona un Pokémon para ver su información.","Familia evolutiva","Formas regionales","Calculadora de IV","Resultados de liga","Introduce los tres valores IV de Pokémon GO. Cada valor debe estar entre 0 y 15.","IV de Ataque (0–15)","IV de Defensa (0–15)","IV de PS (0–15)","Calcular rango IV","La clasificación de liga de tu Pokémon aparecerá aquí después del cálculo.","Buscar Pokémon...","No se encontró ningún Pokémon.","Introduce números enteros entre 0 y 15 para los tres valores IV.","Selecciona primero un Pokémon.","Calculando...","Enfrentamientos de tipos","Debilidades","Resistencias","Ninguna","TU POKÉMON","Top 30","Posición","Nivel","Ataque","Defensa","Resistencia","Total","Liga Super","Liga Ultra","Liga Máster","Copa Pequeña"]
+};
+let lang="en";
+function T(i){return words[lang][i]||words.en[i]}
+function applyLang(code){
+ lang=words[code]?code:"en";document.documentElement.lang=lang;
+ const ids=["uSearch","uInfo","uInfoPrompt","uEvolution","uRegional","uCalculator","uLeague","uHint","uAttack","uDefense","uHp"];
+ const indexes=[0,1,2,3,4,5,6,7,8,9,10];ids.forEach((id,n)=>document.getElementById(id).textContent=T(indexes[n]));
+ document.getElementById("calculateButton").textContent=T(11);
+ const cp=document.getElementById("calculatorPrompt");if(cp)cp.textContent=selectedPokemon?selectedPokemon.name+" selected.": "Select a Pokémon first, then enter its IV values.";
+ document.getElementById("leaguePrompt").textContent=selectedPokemon?"Calculate to see the ranking for "+selectedPokemon.name+".":T(12);
+ document.getElementById("pokemonSearch").placeholder=T(13);
+ document.querySelectorAll(".league-tab").forEach(b=>{const ix={"Great League":29,"Ultra League":30,"Master League":31,"Little Cup":32}[b.dataset.league];if(ix!==undefined)b.textContent=T(ix)});
+ document.getElementById("uFooter").textContent="GO IV Rank – Pokémon GO IV Calculator";
+ document.getElementById("uFooter").textContent="GO IV Rank – Pokémon GO IV Calculator";
+}
+function initLang(){
+ const saved=localStorage.getItem("goIVRankLanguage"),browser=(navigator.language||"en").slice(0,2);
+ const select=document.getElementById("languageSelect");select.value=saved||(words[browser]?browser:"en");
+ select.addEventListener("change",()=>{localStorage.setItem("goIVRankLanguage",select.value);applyLang(select.value)});
+ applyLang(select.value);
+}
+
 const searchInput=document.getElementById("pokemonSearch");
 const resultsBox=document.getElementById("results");
 const pokemonInfo=document.getElementById("pokemonInfo");
@@ -368,7 +368,7 @@ const matches=GOIVRank.searchPokemon(query).slice(0,30);
 if(matches.length===0){
 const empty=document.createElement("div");
 empty.className="result-item";
-empty.textContent="No Pokémon found.";
+empty.textContent=T(14);
 resultsBox.appendChild(empty);
 resultsBox.style.display="block";
 return;
@@ -404,7 +404,7 @@ renderEvolutionFamily(pokemon);
 renderRegionalForms(pokemon);
  document.getElementById("calculateButton").disabled=false;
  document.getElementById("calculatorPrompt").textContent=pokemon.name+" selected. Enter its Attack, Defense and HP IV values.";
- document.getElementById("leaguePrompt").textContent="Calculate to see the ranking for "+pokemon.name+".";
+ document.getElementById("leaguePrompt").textContent=T(12).replace("your Pokémon",pokemon.name).replace("deines Pokémon",pokemon.name);
  document.getElementById("leagueOutput").innerHTML="";
 }
 
@@ -713,7 +713,7 @@ function readIVValues(){
  const ids=["attackIV","defenseIV","hpIV"];
  const values=ids.map(id=>Number(document.getElementById(id).value));
  if(ids.some((id,index)=>document.getElementById(id).value.trim()===""||!Number.isInteger(values[index])||values[index]<0||values[index]>15)){
-  throw new Error("Please enter whole numbers from 0 to 15 for all three IV values.");
+  throw new Error(T(15));
  }
  return values;
 }
@@ -726,7 +726,7 @@ function renderLeagueResults(data,league){
  const top30=data.top30||[];
  const selectedRow=`
   <tr class="selected-row your-pokemon-row">
-   <td>#${selected.rank} <span class="you-label">YOUR POKÉMON</span></td>
+   <td>#${selected.rank} <span class="you-label">${T(22)}</span></td>
    <td>${selected.attackIV}/${selected.defenseIV}/${selected.hpIV}</td>
    <td>${selected.level}</td>
    <td>${selected.cp}</td>
@@ -749,18 +749,18 @@ function renderLeagueResults(data,league){
  output.innerHTML=`
   <h3 class="stats-title top30-title">Top 30 – ${league}</h3>
   <div class="rank-table-wrap"><table class="rank-table">
-   <thead><tr><th>Rank</th><th>IV</th><th>Level</th><th>CP</th><th>Attack</th><th>Defense</th><th>Stamina</th><th>Overall</th></tr></thead>
+   <thead><tr><th>${T(23)}</th><th>IV</th><th>${T(24)}</th><th>CP</th><th>${T(25)}</th><th>${T(26)}</th><th>${T(27)}</th><th>${T(28)}</th></tr></thead>
    <tbody>${selectedRow}${topRows}</tbody>
   </table></div>
   <section class="type-effects-panel">
-   <h3 class="type-effects-heading">Type Matchups</h3>
+   <h3 class="type-effects-heading">${T(18)}</h3>
    <div class="type-effects-grid">
     <div class="type-effect-card weaknesses">
-     <h4>Weaknesses</h4>
+     <h4>${T(19)}</h4>
      <div class="type-effect-list">${renderTypeEffectItems(effects.weaknesses)}</div>
     </div>
     <div class="type-effect-card resistances">
-     <h4>Resistances</h4>
+     <h4>${T(20)}</h4>
      <div class="type-effect-list">${renderTypeEffectItems(effects.resistances)}</div>
     </div>
    </div>
@@ -768,7 +768,7 @@ function renderLeagueResults(data,league){
 }
 
 function renderTypeEffectItems(effects){
- if(!effects.length)return '<span class="type-effect-none">None</span>';
+ if(!effects.length)return `<span class="type-effect-none">${T(21)}</span>`;
  return effects.map(effect=>`
   <span class="type-effect-chip">
    <strong>×${formatMultiplier(effect.multiplier)}</strong>
@@ -830,12 +830,12 @@ function getTypeEffects(defendingTypes){
 function calculateCurrentLeague(){
  const error=document.getElementById("calcError");
  error.textContent="";
- if(!selectedPokemon){error.textContent="Please select a Pokémon first.";return;}
+ if(!selectedPokemon){error.textContent=T(16);return;}
  const button=document.getElementById("calculateButton");
  try{
   const [atk,def,hp]=readIVValues();
   button.disabled=true;
-  button.textContent="Calculating...";
+  button.textContent=T(17);
   // Allow the browser to paint the loading state before the ranking calculation.
   setTimeout(()=>{
    try{
