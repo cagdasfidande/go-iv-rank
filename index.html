@@ -218,6 +218,28 @@ header>div:last-child{position:absolute;right:5%;top:18px;width:auto;text-align:
 }
 
 
+/* PvP move chips use the move's own Pokémon GO type color */
+.pvp-move-chip{display:inline-flex;align-items:center;margin:3px 5px 3px 0;padding:5px 10px;border-radius:16px;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.15)}
+.pvp-moves-note{font-size:11px;line-height:1.45;color:#68717a;margin:3px 0 7px}
+.move-normal{background:#A8A77A}
+.move-fire{background:#EE8130}
+.move-water{background:#6390F0}
+.move-electric{background:#F7D02C;color:#282315;text-shadow:none}
+.move-grass{background:#7AC74C;color:#203018;text-shadow:none}
+.move-ice{background:#96D9D6;color:#203536;text-shadow:none}
+.move-fighting{background:#C22E28}
+.move-poison{background:#A33EA1}
+.move-ground{background:#E2BF65;color:#342b17;text-shadow:none}
+.move-flying{background:#A98FF3;color:#29213f;text-shadow:none}
+.move-psychic{background:#F95587}
+.move-bug{background:#A6B91A;color:#28300a;text-shadow:none}
+.move-rock{background:#B6A136;color:#342f1a;text-shadow:none}
+.move-ghost{background:#735797}
+.move-dragon{background:#6F35FC}
+.move-dark{background:#705746}
+.move-steel{background:#B7B7CE;color:#292936;text-shadow:none}
+.move-fairy{background:#D685AD;color:#3b2030;text-shadow:none}
+
 /* Pokémon GO type badge palette */
 .type{color:#fff!important;border:0!important;text-shadow:0 1px 1px rgba(0,0,0,.12);padding:7px 13px!important;font-weight:700}
 .type-normal{background:#A8A77A!important}
@@ -466,15 +488,35 @@ function renderRecommendedMoves(pokemon,league){
  const entry=pvpMovesData[pokemon.speciesId]||pvpMovesData[pokemon.speciesId.replace(/_shadow$/,"")];
  const leagueKey={"Great League":"great","Ultra League":"ultra","Master League":"master","Little Cup":"little"}[league]||"great";
  const recommendation=entry&&(entry[leagueKey]||entry.default);
- if(!recommendation){
-  panel.innerHTML='<div class="pvp-moves-title">Recommended PvP Moves · '+league+'</div><div class="pvp-moves-empty">No current recommendation is available for this Pokémon in this league.</div>';
-  return;
- }
- const fast=(recommendation.fast||[]).map(move=>'<span class="pvp-move-chip">'+move+'</span>').join("");
- const charged=(recommendation.charged||[]).map(move=>'<span class="pvp-move-chip">'+move+'</span>').join("");
- panel.innerHTML='<div class="pvp-moves-title">Recommended PvP Moves · '+league+'</div>'+
-  '<div class="pvp-move-group"><span class="pvp-move-label">FAST MOVE</span>'+(fast||'<span class="pvp-moves-empty">—</span>')+'</div>'+
-  '<div class="pvp-move-group"><span class="pvp-move-label">CHARGED MOVES</span>'+(charged||'<span class="pvp-moves-empty">—</span>')+'</div>';
+
+ const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+ const moveInfo=move=>{
+  const details=window.GOIVRank&&window.GOIVRank.getMoveDetails?window.GOIVRank.getMoveDetails(move):null;
+  const raw=details?.name||String(move||"");
+  const display=raw.replace(/_/g," ").replace(/\s+/g," ").toLowerCase().replace(/\b\w/g,char=>char.toUpperCase());
+  const type=(details?.type||"").toLowerCase();
+  return {display,type};
+ };
+ const chip=move=>{
+  const info=moveInfo(move);
+  return '<span class="pvp-move-chip'+(info.type?' move-'+escapeHtml(info.type):'')+'">'+escapeHtml(info.display)+'</span>';
+ };
+ const recommendedFast=recommendation?.fast||[];
+ const recommendedCharged=recommendation?.charged||[];
+ const hasRecommendation=recommendedFast.length>0||recommendedCharged.length>0;
+
+ // If a PvP recommendation is unavailable, still show the complete learnable
+ // move pool from Game Master instead of leaving an empty panel.
+ const fastMoves=hasRecommendation?recommendedFast:(pokemon.fastMoves||[]);
+ const chargedMoves=hasRecommendation?recommendedCharged:(pokemon.chargedMoves||[]);
+ const title=hasRecommendation?'Recommended PvP Moves · '+league:'Available Moves';
+ const note=hasRecommendation?'':'<div class="pvp-moves-note">No PvP recommendation is available for this league. Showing this Pokémon’s available moves.</div>';
+
+ panel.innerHTML='<div class="pvp-moves-title">'+escapeHtml(title)+'</div>'+note+
+  '<div class="pvp-move-group"><span class="pvp-move-label">FAST MOVES</span>'+
+  (fastMoves.length?fastMoves.map(chip).join(""):'<span class="pvp-moves-empty">—</span>')+'</div>'+
+  '<div class="pvp-move-group"><span class="pvp-move-label">CHARGED MOVES</span>'+
+  (chargedMoves.length?chargedMoves.map(chip).join(""):'<span class="pvp-moves-empty">—</span>')+'</div>';
 }
 
 function renderPokemonInfo(pokemon){

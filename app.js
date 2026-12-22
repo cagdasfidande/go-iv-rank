@@ -23,6 +23,8 @@ const GOIVRank = (() => {
     ];
 
     let pokemonList = [];
+    let moveById = new Map();
+    let moveByName = new Map();
 
     // Pokémon verilerini JSON dosyasından yükle
     async function loadPokemon() {
@@ -33,6 +35,11 @@ const GOIVRank = (() => {
         }
 
         const root = await response.json();
+
+        // Move metadata is used to show every Pokémon's available attacks
+        // with proper display names and Pokémon GO type colors.
+        moveById = new Map((root.moves || []).map(move => [move.moveId, move]));
+        moveByName = new Map((root.moves || []).map(move => [String(move.name || "").toLowerCase(), move]));
 
         pokemonList = root.pokemon
             .filter(item => item.baseStats)
@@ -47,6 +54,8 @@ const GOIVRank = (() => {
                     defense: item.baseStats.def,
                     hp: item.baseStats.hp,
                     types: item.types || [],
+                    fastMoves: item.fastMoves || [],
+                    chargedMoves: item.chargedMoves || [],
                     familyId: family.id || "",
                     evolutions: family.evolutions || [],
                     parent: family.parent || null,
@@ -272,9 +281,17 @@ const GOIVRank = (() => {
         ];
     }
 
+    function getMoveDetails(moveIdOrName) {
+        if (!moveIdOrName) return null;
+        const key = String(moveIdOrName);
+        return moveById.get(key) || moveByName.get(key.toLowerCase()) ||
+            moveByName.get(key.replace(/_/g, " ").toLowerCase()) || null;
+    }
+
     return {
         loadPokemon,
         searchPokemon,
+        getMoveDetails,
         getAllPokemon,
         calculate,
         calculateLeagueDetailsFor
