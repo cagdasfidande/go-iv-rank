@@ -353,6 +353,20 @@ header>div:last-child{position:absolute;right:5%;top:18px;width:auto;text-align:
  .pokemon-type-effects .type-effects-grid{grid-template-columns:1fr 1fr}
 }
 
+
+/* Type Matchups spans the full width below the complete Pokémon hero */
+.pokemon-art-column{display:flex;flex-direction:column;align-items:stretch;min-width:0;width:100%}
+.pokemon-type-effects{width:100%;box-sizing:border-box;margin:14px 0 0!important;padding:14px!important}
+.pokemon-type-effects .type-effects-heading{font-size:16px;margin:0 0 10px;text-align:center}
+.pokemon-type-effects .type-effects-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pokemon-type-effects .type-effect-card{min-width:0;padding:10px}
+.pokemon-type-effects .type-effect-card h4{font-size:14px;margin:0 0 8px}
+.pokemon-type-effects .type-effect-list{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.pokemon-type-effects .type-effect-chip{font-size:11px;padding:6px 9px}
+@media(max-width:700px){
+ .pokemon-type-effects .type-effects-grid{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
@@ -593,8 +607,6 @@ matchupPanel.innerHTML='<h3 class="type-effects-heading">Type Matchups</h3>'+
  '<div class="type-effect-card weaknesses"><h4>Weaknesses</h4><div class="type-effect-list">'+renderTypeEffectItems(matchupEffects.weaknesses)+'</div></div>'+
  '<div class="type-effect-card resistances"><h4>Resistances</h4><div class="type-effect-list">'+renderTypeEffectItems(matchupEffects.resistances)+'</div></div>'+
  '</div>';
-artworkColumn.appendChild(matchupPanel);
-
 const identity=document.createElement("div");
 const heading=document.createElement("h3");
 heading.className="pokemon-title";
@@ -618,6 +630,7 @@ movesPanel.innerHTML='<div class="pvp-moves-title">Available Moves</div><div cla
 identity.appendChild(movesPanel);
 hero.append(artworkColumn,identity,calculatorColumn);
 pokemonInfo.appendChild(hero);
+pokemonInfo.appendChild(matchupPanel);
 renderRecommendedMoves(pokemon,selectedLeague);
 
 const grid=document.createElement("div");
