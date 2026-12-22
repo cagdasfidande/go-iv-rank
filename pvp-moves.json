@@ -1,0 +1,14 @@
+{
+  "_instructions": "Add Pokémon recommendations by speciesId. Each entry can contain great, ultra, master and little. Each league has fast (one move) and charged (usually two moves) arrays. Move names must match the English move names in Pokémon GO.",
+  "bulbasaur": {
+    "great": {
+      "fast": [
+        "Vine Whip"
+      ],
+      "charged": [
+        "Power Whip",
+        "Sludge Bomb"
+      ]
+    }
+  }
+}

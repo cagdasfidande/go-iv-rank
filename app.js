@@ -210,7 +210,7 @@ const GOIVRank = (() => {
 
         return {
             selected,
-            top30: ranked.slice(0, 30)
+            top100: ranked.slice(0, 100)
         };
     }
 

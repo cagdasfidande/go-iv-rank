@@ -277,6 +277,13 @@ header>div:last-child{position:absolute;right:5%;top:18px;width:auto;text-align:
 }
 .site-header .language-selector select:focus{outline:2px solid #65d6a5;outline-offset:2px}
 
+
+.pvp-moves{margin-top:16px;padding:12px 14px;background:rgba(255,255,255,.55);border:1px solid #dedbd0;border-radius:10px;width:100%;max-width:390px}
+.pvp-moves-title{font-size:13px;font-weight:800;margin-bottom:9px;color:#303943}
+.pvp-move-group{margin-top:7px}.pvp-move-label{display:block;font-size:10px;font-weight:800;letter-spacing:.6px;color:#68717a;margin-bottom:5px}
+.pvp-move-chip{display:inline-block;margin:2px 4px 2px 0;padding:5px 9px;border-radius:15px;background:#e8e5da;color:#303943;font-size:12px;font-weight:700}
+.pvp-moves-empty{font-size:12px;color:#68717a;line-height:1.45}
+
 </style>
 </head>
 <body>
@@ -424,6 +431,30 @@ function getPokemonArtworkId(pokemon){
  return regionalArtworkIds[pokemon.speciesId]||pokemon.dex;
 }
 
+
+let pvpMovesData={};
+fetch("./pvp-moves.json")
+ .then(response=>{if(!response.ok)throw new Error("pvp-moves.json not found");return response.json();})
+ .then(data=>{pvpMovesData=data||{};if(selectedPokemon)renderRecommendedMoves(selectedPokemon,selectedLeague);})
+ .catch(error=>console.warn("PvP moves data could not be loaded:",error));
+
+function renderRecommendedMoves(pokemon,league){
+ const panel=document.getElementById("pvpMovesPanel");
+ if(!panel)return;
+ const entry=pvpMovesData[pokemon.speciesId]||pvpMovesData[pokemon.speciesId.replace(/_shadow$/,"")];
+ const leagueKey={"Great League":"great","Ultra League":"ultra","Master League":"master","Little Cup":"little"}[league]||"great";
+ const recommendation=entry&&(entry[leagueKey]||entry.default);
+ if(!recommendation){
+  panel.innerHTML='<div class="pvp-moves-title">Recommended PvP Moves · '+league+'</div><div class="pvp-moves-empty">Recommendations have not been added for this Pokémon yet.</div>';
+  return;
+ }
+ const fast=(recommendation.fast||[]).map(move=>'<span class="pvp-move-chip">'+move+'</span>').join("");
+ const charged=(recommendation.charged||[]).map(move=>'<span class="pvp-move-chip">'+move+'</span>').join("");
+ panel.innerHTML='<div class="pvp-moves-title">Recommended PvP Moves · '+league+'</div>'+
+  '<div class="pvp-move-group"><span class="pvp-move-label">FAST MOVE</span>'+(fast||'<span class="pvp-moves-empty">—</span>')+'</div>'+
+  '<div class="pvp-move-group"><span class="pvp-move-label">CHARGED MOVES</span>'+(charged||'<span class="pvp-moves-empty">—</span>')+'</div>';
+}
+
 function renderPokemonInfo(pokemon){
 pokemonInfo.innerHTML="";
 
@@ -464,6 +495,12 @@ typeWrap.className="type-badges";
     typeWrap.appendChild(badge);
 });
 identity.append(heading,dex,typeWrap);
+const movesPanel=document.createElement("div");
+movesPanel.className="pvp-moves";
+movesPanel.id="pvpMovesPanel";
+movesPanel.innerHTML='<div class="pvp-moves-title">Recommended PvP Moves</div><div class="pvp-moves-empty">Move recommendations have not been added yet.</div>';
+identity.appendChild(movesPanel);
+renderRecommendedMoves(pokemon,selectedLeague);
 hero.append(artWrap,identity,calculatorColumn);
 pokemonInfo.appendChild(hero);
 
@@ -730,7 +767,7 @@ function formatStat(value){return Number(value).toFixed(1);}
 function renderLeagueResults(data,league){
  const selected=data.selected;
  const output=document.getElementById("leagueOutput");
- const top30=data.top30||[];
+ const top100=data.top100||data.top30||[];
  const selectedRow=`
   <tr class="selected-row your-pokemon-row">
    <td>#${selected.rank} <span class="you-label">YOUR POKÉMON</span></td>
@@ -742,7 +779,7 @@ function renderLeagueResults(data,league){
    <td>${selected.pvpHp}</td>
    <td>${Math.round(selected.statProduct/1000)}</td>
   </tr>`;
- const topRows=top30
+ const topRows=top100
   .filter(row=>!(
     row.attackIV===selected.attackIV&&
     row.defenseIV===selected.defenseIV&&
@@ -754,7 +791,7 @@ function renderLeagueResults(data,league){
 
  const effects=getTypeEffects(selectedPokemon.types||[]);
  output.innerHTML=`
-  <h3 class="stats-title top30-title">Top 30 – ${league}</h3>
+  <h3 class="stats-title top30-title">Top 100 – ${league}</h3>
   <div class="rank-table-wrap"><table class="rank-table">
    <thead><tr><th>Rank</th><th>IV</th><th>Level</th><th>CP</th><th>Attack</th><th>Defense</th><th>Stamina</th><th>Overall</th></tr></thead>
    <tbody>${selectedRow}${topRows}</tbody>
@@ -864,7 +901,7 @@ document.querySelectorAll(".league-tab").forEach(tab=>{
  tab.addEventListener("click",()=>{
   document.querySelectorAll(".league-tab").forEach(item=>item.classList.remove("active"));
   tab.classList.add("active");
-  selectedLeague=tab.dataset.league;
+  selectedLeague=tab.dataset.league; if(selectedPokemon)renderRecommendedMoves(selectedPokemon,selectedLeague);
   if(selectedPokemon)calculateCurrentLeague();
  });
 });
