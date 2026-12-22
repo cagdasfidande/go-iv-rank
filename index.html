@@ -433,10 +433,32 @@ function getPokemonArtworkId(pokemon){
 
 
 let pvpMovesData={};
+
+// Local recommendations (including Little Cup) are kept as a fallback.
 fetch("./pvp-moves.json")
  .then(response=>{if(!response.ok)throw new Error("pvp-moves.json not found");return response.json();})
  .then(data=>{pvpMovesData=data||{};if(selectedPokemon)renderRecommendedMoves(selectedPokemon,selectedLeague);})
- .catch(error=>console.warn("PvP moves data could not be loaded:",error));
+ .catch(error=>console.warn("Local PvP moves data could not be loaded:",error));
+
+// Current Top 100 movesets from a PvPoke-based public data feed.
+// The first move is the Fast Move; the following moves are Charged Moves.
+fetch("https://mknepprath.github.io/lily-dex-api/rankings.json")
+ .then(response=>{if(!response.ok)throw new Error("PvP rankings feed unavailable");return response.json();})
+ .then(data=>{
+  ["great","ultra","master"].forEach(leagueKey=>{
+   (data[leagueKey]||[]).forEach(item=>{
+    if(!item.speciesId||!Array.isArray(item.moveset)||item.moveset.length<2)return;
+    const key=String(item.speciesId).toLowerCase();
+    if(!pvpMovesData[key])pvpMovesData[key]={};
+    pvpMovesData[key][leagueKey]={
+     fast:[item.moveset[0]],
+     charged:item.moveset.slice(1,3)
+    };
+   });
+  });
+  if(selectedPokemon)renderRecommendedMoves(selectedPokemon,selectedLeague);
+ })
+ .catch(error=>console.warn("Live PvP recommendations unavailable; using local data:",error));
 
 function renderRecommendedMoves(pokemon,league){
  const panel=document.getElementById("pvpMovesPanel");
@@ -445,7 +467,7 @@ function renderRecommendedMoves(pokemon,league){
  const leagueKey={"Great League":"great","Ultra League":"ultra","Master League":"master","Little Cup":"little"}[league]||"great";
  const recommendation=entry&&(entry[leagueKey]||entry.default);
  if(!recommendation){
-  panel.innerHTML='<div class="pvp-moves-title">Recommended PvP Moves · '+league+'</div><div class="pvp-moves-empty">Recommendations have not been added for this Pokémon yet.</div>';
+  panel.innerHTML='<div class="pvp-moves-title">Recommended PvP Moves · '+league+'</div><div class="pvp-moves-empty">No current recommendation is available for this Pokémon in this league.</div>';
   return;
  }
  const fast=(recommendation.fast||[]).map(move=>'<span class="pvp-move-chip">'+move+'</span>').join("");
@@ -814,7 +836,7 @@ function renderLeagueResults(data,league){
 function renderTypeEffectItems(effects){
  if(!effects.length)return '<span class="type-effect-none">None</span>';
  return effects.map(effect=>`
-  <span class="type-effect-chip">
+  <span class="type-effect-chip type-${effect.type}">
    <strong>×${formatMultiplier(effect.multiplier)}</strong>
    <span>${capitalize(effect.type)}</span>
   </span>`).join("");
