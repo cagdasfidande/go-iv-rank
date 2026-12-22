@@ -328,17 +328,30 @@ header>div:last-child{position:absolute;right:5%;top:18px;width:auto;text-align:
 .pvp-move-chip.move-steel{background:#B7B7CE;color:#292936}
 .pvp-move-chip.move-fairy{background:#D685AD;color:#fff}
 
-.pokemon-art-column{display:flex;flex-direction:column;align-items:stretch;min-width:0;gap:8px}
-.pokemon-art-column .pokemon-art-wrap{width:100%}
-.pokemon-type-effects{margin:0;padding:10px;border-radius:12px}
-.pokemon-type-effects .type-effects-heading{font-size:14px;margin:0 0 7px}
-.pokemon-type-effects .type-effects-grid{grid-template-columns:1fr;gap:7px}
-.pokemon-type-effects .type-effect-card{padding:8px}
-.pokemon-type-effects .type-effect-card h4{font-size:12px;margin-bottom:6px}
-.pokemon-type-effects .type-effect-list{gap:5px}
+
+/* IVPOGO layout: type matchups directly below the artwork */
+.pokemon-hero{grid-template-columns:minmax(220px,250px) minmax(180px,1fr) minmax(340px,1.15fr)!important;align-items:start!important}
+.pokemon-art-column{display:flex;flex-direction:column;gap:10px;min-width:0;width:100%}
+.pokemon-art-column .pokemon-art-wrap{width:100%;height:190px}
+.pokemon-type-effects{display:block!important;margin:0!important;padding:10px!important;border-radius:12px}
+.pokemon-type-effects .type-effects-heading{font-size:14px;margin:0 0 7px;text-align:center}
+.pokemon-type-effects .type-effects-grid{display:grid;grid-template-columns:1fr;gap:7px}
+.pokemon-type-effects .type-effect-card{padding:8px;min-width:0}
+.pokemon-type-effects .type-effect-card h4{font-size:12px;margin:0 0 6px}
+.pokemon-type-effects .type-effect-list{gap:5px;justify-content:center}
 .pokemon-type-effects .type-effect-chip{font-size:10px;padding:5px 7px}
-@media(max-width:1050px){.pokemon-art-column{grid-column:1/-1;display:grid;grid-template-columns:minmax(150px,220px) 1fr;align-items:center}}
-@media(max-width:700px){.pokemon-art-column{grid-template-columns:1fr}.pokemon-type-effects .type-effects-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:1050px){
+ .pokemon-hero{grid-template-columns:minmax(180px,230px) minmax(180px,1fr)!important}
+ .pokemon-art-column{grid-column:1}
+ .hero-calculator{grid-column:1/-1}
+}
+@media(max-width:700px){
+ .pokemon-hero{grid-template-columns:1fr!important}
+ .pokemon-art-column,.hero-calculator{grid-column:1}
+ .pokemon-art-column{display:grid;grid-template-columns:1fr}
+ .pokemon-art-column .pokemon-art-wrap{height:170px}
+ .pokemon-type-effects .type-effects-grid{grid-template-columns:1fr 1fr}
+}
 
 </style>
 </head>
@@ -532,12 +545,12 @@ function renderRecommendedMoves(pokemon,league){
   const details=window.GOIVRank&&window.GOIVRank.getMoveDetails?window.GOIVRank.getMoveDetails(move):null;
   const raw=details?.name||String(move||"");
   const display=raw.replace(/_/g," ").replace(/\s+/g," ").toLowerCase().replace(/\b\w/g,char=>char.toUpperCase());
-  const type=(details?.type||"").toLowerCase();
+  const type=String(details?.type||"").toLowerCase();
   const palette=typeColors[type]||["#ece9df","#303943"];
   return '<span class="pvp-move-chip" style="background:'+palette[0]+';color:'+palette[1]+';text-shadow:none;border:0">'+escapeHtml(display)+'</span>';
  };
- const fastMoves=pokemon.fastMoves||[];
- const chargedMoves=pokemon.chargedMoves||[];
+ const fastMoves=Array.isArray(pokemon.fastMoves)?pokemon.fastMoves:[];
+ const chargedMoves=Array.isArray(pokemon.chargedMoves)?pokemon.chargedMoves:[];
  panel.innerHTML='<div class="pvp-moves-title">Available Moves</div>'+
   '<div class="pvp-move-group"><span class="pvp-move-label">FAST MOVES</span>'+
   (fastMoves.length?fastMoves.map(chip).join(""):'<span class="pvp-moves-empty">—</span>')+'</div>'+
@@ -574,10 +587,11 @@ artworkColumn.className="pokemon-art-column";
 artworkColumn.appendChild(artWrap);
 const matchupPanel=document.createElement("section");
 matchupPanel.className="type-effects-panel pokemon-type-effects";
+const matchupEffects=getTypeEffects(pokemon.types||[]);
 matchupPanel.innerHTML='<h3 class="type-effects-heading">Type Matchups</h3>'+
  '<div class="type-effects-grid">'+
- '<div class="type-effect-card weaknesses"><h4>Weaknesses</h4><div class="type-effect-list">'+renderTypeEffectItems(getTypeEffects(pokemon.types||[]).weaknesses)+'</div></div>'+
- '<div class="type-effect-card resistances"><h4>Resistances</h4><div class="type-effect-list">'+renderTypeEffectItems(getTypeEffects(pokemon.types||[]).resistances)+'</div></div>'+
+ '<div class="type-effect-card weaknesses"><h4>Weaknesses</h4><div class="type-effect-list">'+renderTypeEffectItems(matchupEffects.weaknesses)+'</div></div>'+
+ '<div class="type-effect-card resistances"><h4>Resistances</h4><div class="type-effect-list">'+renderTypeEffectItems(matchupEffects.resistances)+'</div></div>'+
  '</div>';
 artworkColumn.appendChild(matchupPanel);
 
@@ -600,7 +614,7 @@ identity.append(heading,dex,typeWrap);
 const movesPanel=document.createElement("div");
 movesPanel.className="pvp-moves";
 movesPanel.id="pvpMovesPanel";
-movesPanel.innerHTML='<div class="pvp-moves-title">Recommended PvP Moves</div><div class="pvp-moves-empty">Move recommendations have not been added yet.</div>';
+movesPanel.innerHTML='<div class="pvp-moves-title">Available Moves</div><div class="pvp-moves-empty">Loading available moves…</div>';
 identity.appendChild(movesPanel);
 hero.append(artworkColumn,identity,calculatorColumn);
 pokemonInfo.appendChild(hero);
@@ -898,16 +912,25 @@ function renderLeagueResults(data,league){
    <thead><tr><th>Rank</th><th>IV</th><th>Level</th><th>CP</th><th>Attack</th><th>Defense</th><th>Stamina</th><th>Overall</th></tr></thead>
    <tbody>${selectedRow}${topRows}</tbody>
   </table></div>
-`;
+  `;
 }
 
 function renderTypeEffectItems(effects){
  if(!effects.length)return '<span class="type-effect-none">None</span>';
- return effects.map(effect=>`
-  <span class="type-effect-chip">
-   <strong>×${formatMultiplier(effect.multiplier)}</strong>
-   <span>${capitalize(effect.type)}</span>
-  </span>`).join("");
+ const typeColors={
+  normal:["#A8A77A","#ffffff"],fire:["#EE8130","#ffffff"],water:["#6390F0","#ffffff"],
+  electric:["#F7D02C","#282315"],grass:["#7AC74C","#203018"],ice:["#96D9D6","#203536"],
+  fighting:["#C22E28","#ffffff"],poison:["#A33EA1","#ffffff"],ground:["#E2BF65","#342b17"],
+  flying:["#A98FF3","#29213f"],psychic:["#F95587","#ffffff"],bug:["#A6B91A","#28300a"],
+  rock:["#B6A136","#ffffff"],ghost:["#735797","#ffffff"],dragon:["#6F35FC","#ffffff"],
+  dark:["#705746","#ffffff"],steel:["#B7B7CE","#292936"],fairy:["#D685AD","#ffffff"]
+ };
+ return effects.map(effect=>{
+  const palette=typeColors[String(effect.type).toLowerCase()]||["#777777","#ffffff"];
+  return `<span class="type-effect-chip" style="background:${palette[0]};color:${palette[1]};border:0">
+   <strong>×${formatMultiplier(effect.multiplier)}</strong><span>${capitalize(effect.type)}</span>
+  </span>`;
+ }).join("");
 }
 
 function capitalize(value){
