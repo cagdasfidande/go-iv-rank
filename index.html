@@ -522,9 +522,9 @@ movesPanel.className="pvp-moves";
 movesPanel.id="pvpMovesPanel";
 movesPanel.innerHTML='<div class="pvp-moves-title">Recommended PvP Moves</div><div class="pvp-moves-empty">Move recommendations have not been added yet.</div>';
 identity.appendChild(movesPanel);
-renderRecommendedMoves(pokemon,selectedLeague);
 hero.append(artWrap,identity,calculatorColumn);
 pokemonInfo.appendChild(hero);
+renderRecommendedMoves(pokemon,selectedLeague);
 
 const grid=document.createElement("div");
 grid.className="info-grid";
@@ -836,7 +836,7 @@ function renderLeagueResults(data,league){
 function renderTypeEffectItems(effects){
  if(!effects.length)return '<span class="type-effect-none">None</span>';
  return effects.map(effect=>`
-  <span class="type-effect-chip type-${effect.type}">
+  <span class="type-effect-chip">
    <strong>×${formatMultiplier(effect.multiplier)}</strong>
    <span>${capitalize(effect.type)}</span>
   </span>`).join("");
