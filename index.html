@@ -306,6 +306,28 @@ header>div:last-child{position:absolute;right:5%;top:18px;width:auto;text-align:
 .pvp-move-chip{display:inline-block;margin:2px 4px 2px 0;padding:5px 9px;border-radius:15px;background:#e8e5da;color:#303943;font-size:12px;font-weight:700}
 .pvp-moves-empty{font-size:12px;color:#68717a;line-height:1.45}
 
+
+/* Move chips use the same Pokémon GO type palette as type badges. */
+.pvp-move-chip{display:inline-flex;align-items:center;padding:5px 9px;border-radius:14px;font-weight:700;font-size:12px;margin:2px 4px 2px 0;background:#ece9df;color:#303943}
+.pvp-move-chip.move-normal{background:#A8A77A;color:#fff}
+.pvp-move-chip.move-fire{background:#EE8130;color:#fff}
+.pvp-move-chip.move-water{background:#6390F0;color:#fff}
+.pvp-move-chip.move-electric{background:#F7D02C;color:#282315}
+.pvp-move-chip.move-grass{background:#7AC74C;color:#203018}
+.pvp-move-chip.move-ice{background:#96D9D6;color:#203536}
+.pvp-move-chip.move-fighting{background:#C22E28;color:#fff}
+.pvp-move-chip.move-poison{background:#A33EA1;color:#fff}
+.pvp-move-chip.move-ground{background:#E2BF65;color:#342b17}
+.pvp-move-chip.move-flying{background:#A98FF3;color:#29213f}
+.pvp-move-chip.move-psychic{background:#F95587;color:#fff}
+.pvp-move-chip.move-bug{background:#A6B91A;color:#28300a}
+.pvp-move-chip.move-rock{background:#B6A136;color:#fff}
+.pvp-move-chip.move-ghost{background:#735797;color:#fff}
+.pvp-move-chip.move-dragon{background:#6F35FC;color:#fff}
+.pvp-move-chip.move-dark{background:#705746;color:#fff}
+.pvp-move-chip.move-steel{background:#B7B7CE;color:#292936}
+.pvp-move-chip.move-fairy{background:#D685AD;color:#fff}
+
 </style>
 </head>
 <body>
@@ -488,6 +510,7 @@ function renderRecommendedMoves(pokemon,league){
  const entry=pvpMovesData[pokemon.speciesId]||pvpMovesData[pokemon.speciesId.replace(/_shadow$/,"")];
  const leagueKey={"Great League":"great","Ultra League":"ultra","Master League":"master","Little Cup":"little"}[league]||"great";
  const recommendation=entry&&(entry[leagueKey]||entry.default);
+ const isEstimated=entry?.source==="estimated_from_gamemaster";
 
  const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
  const moveInfo=move=>{
@@ -497,9 +520,18 @@ function renderRecommendedMoves(pokemon,league){
   const type=(details?.type||"").toLowerCase();
   return {display,type};
  };
+ const typeColors={
+  normal:["#A8A77A","#ffffff"],fire:["#EE8130","#ffffff"],water:["#6390F0","#ffffff"],
+  electric:["#F7D02C","#282315"],grass:["#7AC74C","#203018"],ice:["#96D9D6","#203536"],
+  fighting:["#C22E28","#ffffff"],poison:["#A33EA1","#ffffff"],ground:["#E2BF65","#342b17"],
+  flying:["#A98FF3","#29213f"],psychic:["#F95587","#ffffff"],bug:["#A6B91A","#28300a"],
+  rock:["#B6A136","#ffffff"],ghost:["#735797","#ffffff"],dragon:["#6F35FC","#ffffff"],
+  dark:["#705746","#ffffff"],steel:["#B7B7CE","#292936"],fairy:["#D685AD","#ffffff"]
+ };
  const chip=move=>{
   const info=moveInfo(move);
-  return '<span class="pvp-move-chip'+(info.type?' move-'+escapeHtml(info.type):'')+'">'+escapeHtml(info.display)+'</span>';
+  const palette=typeColors[info.type]||["#ece9df","#303943"];
+  return '<span class="pvp-move-chip" style="background:'+palette[0]+';color:'+palette[1]+';text-shadow:none;border:0">'+escapeHtml(info.display)+'</span>';
  };
  const recommendedFast=recommendation?.fast||[];
  const recommendedCharged=recommendation?.charged||[];
@@ -509,8 +541,8 @@ function renderRecommendedMoves(pokemon,league){
  // move pool from Game Master instead of leaving an empty panel.
  const fastMoves=hasRecommendation?recommendedFast:(pokemon.fastMoves||[]);
  const chargedMoves=hasRecommendation?recommendedCharged:(pokemon.chargedMoves||[]);
- const title=hasRecommendation?'Recommended PvP Moves · '+league:'Available Moves';
- const note=hasRecommendation?'':'<div class="pvp-moves-note">No PvP recommendation is available for this league. Showing this Pokémon’s available moves.</div>';
+ const title=hasRecommendation?(isEstimated?'Suggested Moves · '+league:'Recommended PvP Moves · '+league):'Available Moves';
+ const note=isEstimated?'<div class="pvp-moves-note">Estimated from available move stats and type bonus. Not a full PvP battle simulation.</div>':(hasRecommendation?'':'<div class="pvp-moves-note">No PvP recommendation is available for this league. Showing this Pokémon’s available moves.</div>');
 
  panel.innerHTML='<div class="pvp-moves-title">'+escapeHtml(title)+'</div>'+note+
   '<div class="pvp-move-group"><span class="pvp-move-label">FAST MOVES</span>'+
@@ -877,11 +909,21 @@ function renderLeagueResults(data,league){
 
 function renderTypeEffectItems(effects){
  if(!effects.length)return '<span class="type-effect-none">None</span>';
- return effects.map(effect=>`
-  <span class="type-effect-chip">
+ const typeColors={
+  normal:["#A8A77A","#ffffff"],fire:["#EE8130","#ffffff"],water:["#6390F0","#ffffff"],
+  electric:["#F7D02C","#282315"],grass:["#7AC74C","#203018"],ice:["#96D9D6","#203536"],
+  fighting:["#C22E28","#ffffff"],poison:["#A33EA1","#ffffff"],ground:["#E2BF65","#342b17"],
+  flying:["#A98FF3","#29213f"],psychic:["#F95587","#ffffff"],bug:["#A6B91A","#28300a"],
+  rock:["#B6A136","#ffffff"],ghost:["#735797","#ffffff"],dragon:["#6F35FC","#ffffff"],
+  dark:["#705746","#ffffff"],steel:["#B7B7CE","#292936"],fairy:["#D685AD","#ffffff"]
+ };
+ return effects.map(effect=>{
+  const palette=typeColors[effect.type]||["#777777","#ffffff"];
+  return `<span class="type-effect-chip" style="background:${palette[0]};color:${palette[1]};border:0">
    <strong>×${formatMultiplier(effect.multiplier)}</strong>
    <span>${capitalize(effect.type)}</span>
-  </span>`).join("");
+  </span>`;
+ }).join("");
 }
 
 function capitalize(value){
