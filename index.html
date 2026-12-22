@@ -1,0 +1,854 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<title>GO IV Rank</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Inter",sans-serif;background:#101827;color:#fff;font-weight:400} h1,h2,h3,.logo,.pokemon-title,.primary-button,.league-tab{font-family:"Outfit","Inter",sans-serif}
+header{padding:24px 5%;background:#182438;border-bottom:1px solid #29384e;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:28px;font-weight:bold;color:#65d6a5}
+.subtitle{color:#aab8ca;margin-top:6px}
+main{max-width:1500px;margin:35px auto;padding:0 30px}
+.panel{background:#1b293e;border:1px solid #30415b;border-radius:14px;padding:25px;margin-bottom:22px}.panel>h2{margin-bottom:20px}
+h2{margin-top:0;color:#65d6a5;text-align:center;font-size:25px;letter-spacing:.2px;font-weight:700} h3{text-align:center;letter-spacing:.15px}
+input{width:100%;background:#101827;color:white;border:1px solid #40516a;border-radius:8px;padding:14px;font-size:16px;outline:none}
+input:focus{border-color:#65d6a5}
+.search-container{position:relative}
+#results{display:none;position:absolute;top:calc(100% + 5px);left:0;right:0;max-height:350px;overflow-y:auto;background:#182438;border:1px solid #40516a;border-radius:8px;z-index:10}
+.result-item{padding:13px 16px;cursor:pointer;border-bottom:1px solid #30415b}
+.result-item:hover{background:#293d55}
+.pokemon-name{font-weight:bold}
+.pokemon-number{color:#9aabc0;font-size:13px;margin-top:4px}
+.placeholder{color:#aab8ca;line-height:1.6}
+.pokemon-hero{display:grid;grid-template-columns:190px minmax(180px,1fr) minmax(360px,1.15fr);gap:22px;align-items:center;background:linear-gradient(120deg,#17263b,#20364b);border:1px solid #304b62;border-radius:16px;padding:22px;overflow:hidden}
+.pokemon-art-wrap{height:220px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(101,214,165,.16),transparent 68%);border-radius:14px}
+.pokemon-art{width:100%;height:100%;max-width:230px;object-fit:contain;filter:drop-shadow(0 12px 14px rgba(0,0,0,.28))}
+.pokemon-title{font-size:29px;font-weight:800;margin:0 0 7px;color:#fff}
+.pokemon-dex{color:#9aabc0;font-size:14px;margin-bottom:15px}
+.type-badges{display:flex;gap:8px;flex-wrap:wrap}
+.type{display:inline-block;background:#30415b;padding:7px 14px;border-radius:20px;margin:0;font-size:13px;text-transform:capitalize;font-weight:700;letter-spacing:.3px}
+.info-grid{margin-top:18px}
+.info-item{border:1px solid #293d55;transition:transform .18s,border-color .18s}
+.info-item:hover{transform:translateY(-2px);border-color:#65d6a5}
+.info-value{font-size:22px;color:#f3f7fb}
+.hero-calculator{min-width:0;padding:18px;background:rgba(16,24,39,.48);border:1px solid #304b62;border-radius:12px}
+.hero-calculator h2{font-size:20px;margin:0 0 10px}
+.hero-calculator .placeholder{font-size:13px;margin:0 0 12px}
+.hero-calculator .iv-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.hero-calculator .iv-field label{font-size:12px;min-height:30px}
+.hero-calculator .iv-field input{padding:10px 6px;font-size:18px}
+.hero-calculator .primary-button{width:100%;padding:11px 14px;font-size:14px}
+.hero-calculator .iv-hint{font-size:11px;line-height:1.4}
+@media(max-width:1050px){.pokemon-hero{grid-template-columns:170px minmax(160px,1fr)}.hero-calculator{grid-column:1/-1}}
+@media(max-width:700px){.pokemon-hero{grid-template-columns:1fr;text-align:center}.pokemon-art-wrap{height:190px}.type-badges{justify-content:center}.hero-calculator{grid-column:auto;text-align:left}}
+.info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-top:20px}
+.info-item{background:#101827;border-radius:9px;padding:15px}
+.info-label{color:#9aabc0;font-size:13px;margin-bottom:8px}
+.info-value{font-size:19px;font-weight:bold}
+.type{display:inline-block;background:#30415b;padding:6px 12px;border-radius:20px;margin:4px 5px 4px 0;font-size:13px}
+.evolution-list{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:15px}
+.evolution-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#101827;border:1px solid #40516a;color:white;border-radius:10px;padding:8px 13px;cursor:pointer;font-size:14px;font-family:"Outfit","Inter",sans-serif;font-weight:600}.evolution-button img{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}.evolution-button .evolution-name{white-space:nowrap}
+.evolution-button:hover{border-color:#65d6a5;background:#263b50}
+.evolution-button.active{border-color:#65d6a5;color:#65d6a5}
+.evolution-button.mega{border-color:#b58cff;color:#d0b4ff}
+.evolution-button.regional{border-color:#55b9d1;color:#9be5f5}
+.evolution-arrow{color:#65d6a5;font-size:20px}
+.regional-group{margin-top:18px;padding:15px;background:#152338;border:1px solid #30415b;border-radius:10px}
+.regional-title{color:#9be5f5;font-weight:bold;margin-bottom:10px;text-align:center;font-family:"Outfit","Inter",sans-serif;font-size:18px}
+.regional-description{font-size:13px;color:#9aabc0;margin-bottom:12px}
+
+.iv-grid{display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));gap:16px;margin:18px 0}
+.iv-field label{display:block;color:#aab8ca;font-size:14px;margin-bottom:8px}
+.iv-field input{font-size:20px;font-weight:bold;text-align:center}
+.primary-button{background:#65d6a5;color:#102033;border:0;border-radius:9px;padding:13px 22px;font-size:16px;font-weight:bold;cursor:pointer}
+.primary-button:hover{background:#7be4b7}
+.primary-button:disabled{opacity:.55;cursor:wait}
+.iv-hint{color:#9aabc0;font-size:13px;margin-top:8px}
+.league-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.league-tab{background:#101827;color:#aab8ca;border:1px solid #40516a;border-radius:9px;padding:11px 17px;cursor:pointer;font-weight:bold}
+.league-tab.active{background:#244a46;color:#75e0b2;border-color:#65d6a5}
+.result-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.result-card{background:#101827;border:1px solid #30415b;border-radius:10px;padding:15px}
+.result-card .label{font-size:13px;color:#9aabc0;margin-bottom:7px}
+.result-card .value{font-size:22px;font-weight:bold}
+.stats-title{color:#65d6a5;margin:22px 0 12px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat-card{background:#152338;border:1px solid #30415b;border-radius:10px;padding:13px}
+.stat-card .label{font-size:13px;color:#9aabc0;margin-bottom:6px}
+.stat-card .value{font-size:19px;font-weight:bold}
+.rank-table-wrap{overflow-x:auto;margin-top:18px}
+.your-rank-heading{color:#65d6a5;font-weight:700;font-size:15px;margin-top:16px;margin-bottom:8px}
+.your-rank-wrap{margin-top:0;max-height:none}
+.your-pokemon-row{font-weight:700}
+.you-label{display:inline-block;margin-left:8px;padding:3px 6px;border-radius:5px;background:#65d6a5;color:#102033;font-size:10px;letter-spacing:.4px;vertical-align:middle}
+.top30-title{margin-top:18px}
+
+.rank-table{width:100%;border-collapse:collapse;min-width:650px;font-size:14px}
+.rank-table th,.rank-table td{padding:10px 12px;border-bottom:1px solid #30415b;text-align:right;white-space:nowrap}
+.rank-table th:first-child,.rank-table td:first-child{text-align:left}
+.rank-table th{color:#9aabc0;font-weight:600}
+.rank-table tr.selected-row{background:#244a46;color:#fff}
+.rank-table tr.top-row{color:#75e0b2}
+.calc-error{color:#ff9c9c;margin-top:12px}
+/* Calculator and results side by side on desktop */
+.workspace-grid{display:grid;grid-template-columns:1fr;gap:22px;align-items:start}
+.workspace-grid>.panel{margin-bottom:22px;min-width:0}
+#leaguePanel{min-height:100%}
+#leagueOutput{min-width:0}
+.rank-table-wrap{max-height:520px;overflow:auto;border:1px solid #30415b;border-radius:9px}
+.rank-table thead th{position:sticky;top:0;background:#182438;z-index:1}
+@media(max-width:950px){.workspace-grid{grid-template-columns:1fr}}
+@media(max-width:800px){.result-summary,.stats-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.iv-grid{grid-template-columns:repeat(3,1fr);gap:8px}.result-summary,.stats-grid{grid-template-columns:repeat(2,1fr)}.result-card .value{font-size:18px}}
+footer{text-align:center;color:#8493a8;padding:30px}
+@media(max-width:700px){
+header{padding:20px}
+main{padding:0 15px}
+.info-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+/* Light ivory + warm yellow theme */
+:root{color-scheme:light}
+body{background:#f2f1ec;color:#20242b}
+header{background:#fbfaf6;border-bottom:1px solid #dedbd0;display:flex;flex-direction:column;justify-content:center;gap:8px;text-align:center;padding:22px 5%}
+header>div{width:100%;text-align:center}
+.logo{color:#27313a;font-family:"Outfit","Inter",sans-serif;font-size:32px}
+.subtitle{color:#68717a;margin-top:3px}
+header>div:last-child{color:#424b54}
+main{margin:26px auto}
+.panel{background:#fffefa;border:1px solid #dedbd0;box-shadow:0 4px 16px rgba(35,39,45,.045)}
+h2{background:#f2d66d;color:#20242b;padding:11px 16px;border-radius:9px;margin:0 0 20px;text-align:center}
+h3{color:#303943}
+input{background:#fff;color:#20242b;border:1px solid #c9c7bd}
+input:focus{border-color:#c49b20;box-shadow:0 0 0 3px rgba(242,214,109,.22)}
+#results{background:#fffefa;border:1px solid #d5d1c5;box-shadow:0 8px 18px rgba(0,0,0,.1)}
+.result-item{border-bottom:1px solid #e8e5dc;color:#20242b}
+.result-item:hover{background:#f7f1d9}
+.pokemon-number,.pokemon-dex,.placeholder,.regional-description,.iv-hint,.subtitle{color:#68717a}
+.pokemon-hero{background:linear-gradient(120deg,#f8f7f1,#eeeee8);border:1px solid #dedbd0}
+.pokemon-title{color:#20242b}
+.pokemon-art-wrap{background:radial-gradient(circle,rgba(242,214,109,.22),transparent 68%)}
+.type{background:#e8e5da;color:#303943}
+.info-item{background:#f7f6f1;border:1px solid #e0ddd3}
+.info-label{color:#68717a}
+.info-value{color:#20242b}
+.hero-calculator{background:rgba(255,255,255,.72);border:1px solid #dedbd0}
+.evolution-button{background:#fffefa;border:1px solid #d1cec4;color:#303943}
+.evolution-button:hover{border-color:#c49b20;background:#fff8df}
+.evolution-button.active{border-color:#b38b13;color:#8a6810;background:#fff6d8}
+.evolution-button.mega{border-color:#aa8bd0;color:#74549b}
+.evolution-button.regional{border-color:#63aebe;color:#26788b}
+.evolution-arrow{color:#9a7919}
+.regional-group{background:#f7fbfb;border:1px solid #cfe1e3}
+.regional-title{color:#26788b}
+.iv-field label{color:#59636e}
+.primary-button{background:#f2d66d;color:#20242b}
+.primary-button:hover{background:#e9c84e}
+.league-tab{background:#f7f6f1;color:#424b54;border:1px solid #d1cec4}
+.league-tab.active{background:#f2d66d;color:#20242b;border-color:#c49b20}
+.result-card,.stat-card{background:#f7f6f1;border:1px solid #dedbd0;color:#20242b}
+.result-card .label,.stat-card .label{color:#68717a}
+.stats-title,.your-rank-heading{color:#8a6810}
+.rank-table-wrap{border:1px solid #dedbd0}
+.rank-table th,.rank-table td{border-bottom:1px solid #e4e1d8;color:#303943}
+.rank-table th{background:#f0eee6;color:#59636e}
+.rank-table tr.selected-row{background:#fff2c2;color:#20242b}
+.rank-table tr.top-row{color:#267a5b}
+.you-label{background:#f2d66d;color:#20242b}
+footer{color:#68717a}
+
+
+/* Latest layout refinements */
+header{position:relative;min-height:112px;padding:22px 5%}
+header>div:first-child{width:100%;text-align:center}
+header>div:last-child{position:absolute;right:5%;top:18px;width:auto;text-align:right;font-size:14px;cursor:pointer}
+.pokemon-hero{grid-template-columns:145px minmax(150px,.82fr) minmax(440px,1.65fr);gap:18px;padding:18px}
+.pokemon-art-wrap{height:175px}
+.pokemon-art{max-width:180px}
+.pokemon-hero>div:nth-child(2){display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0}
+.pokemon-title{width:auto;text-align:left!important;font-size:30px;margin:0 0 5px}
+.pokemon-dex{margin:0 0 12px}
+.hero-calculator{padding:18px 20px}
+.hero-calculator h2{font-size:21px;padding:12px 14px;margin-bottom:12px}
+.hero-calculator .placeholder{font-size:14px;font-weight:500;margin-bottom:14px}
+.hero-calculator .iv-field label{font-size:13px;font-weight:600;color:#424b54;min-height:0;margin-bottom:8px}
+.hero-calculator .iv-field input{font-family:"Outfit","Inter",sans-serif;font-size:21px;font-weight:800;color:#171b20;background:#fff;border:1px solid #bdb9ac;padding:12px 8px;height:48px}
+.hero-calculator .iv-field input:focus{border-color:#b38b13;box-shadow:0 0 0 3px rgba(242,214,109,.3)}
+.hero-calculator .primary-button{font-size:15px;font-weight:800;padding:13px 16px}
+.hero-calculator .iv-hint{font-size:12px;font-weight:500}
+@media(max-width:1100px){
+ .pokemon-hero{grid-template-columns:130px minmax(140px,.8fr) minmax(370px,1.4fr);gap:14px}
+ .pokemon-art-wrap{height:155px}
+}
+@media(max-width:900px){
+ .pokemon-hero{grid-template-columns:150px minmax(160px,1fr)}
+ .hero-calculator{grid-column:1/-1}
+}
+@media(max-width:700px){
+ header{padding:54px 18px 18px;min-height:unset}
+ header>div:last-child{top:12px;right:18px}
+ .pokemon-hero{grid-template-columns:1fr;text-align:center}
+ .pokemon-hero>div:nth-child(2){align-items:center}
+ .pokemon-title{text-align:center!important}
+ .hero-calculator{grid-column:auto;text-align:left}
+}
+
+
+/* Pokémon type badges use distinct type colors. */
+.type-effects-panel{margin-top:24px;padding:18px;background:#f8f7f1;border:1px solid #dedbd0;border-radius:12px}
+.type-effects-heading{margin:0 0 14px;text-align:center;color:#303943;font-family:"Outfit","Inter",sans-serif;font-size:20px}
+.type-effects-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.type-effect-card{padding:14px;border-radius:10px;border:1px solid #dedbd0;background:#fffefa;min-width:0}
+.type-effect-card h4{margin:0 0 10px;text-align:center;font-family:"Outfit","Inter",sans-serif;font-size:16px;color:#303943}
+.type-effect-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.type-effect-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:18px;color:#fff;font-size:12px;font-weight:600}
+.weaknesses .type-effect-chip{background:#df586a}
+.resistances .type-effect-chip{background:#36a69d}
+.type-effect-chip strong{font-weight:800}
+.type-effect-none{font-size:13px;color:#68717a}
+@media(max-width:700px){
+ .pokemon-hero>div:nth-child(2){padding-right:0;min-height:0}
+ .type-effects-grid{grid-template-columns:1fr}
+}
+
+
+/* Pokémon GO type badge palette */
+.type{color:#fff!important;border:0!important;text-shadow:0 1px 1px rgba(0,0,0,.12);padding:7px 13px!important;font-weight:700}
+.type-normal{background:#A8A77A!important}
+.type-fire{background:#EE8130!important}
+.type-water{background:#6390F0!important}
+.type-electric{background:#F7D02C!important;color:#282315!important}
+.type-grass{background:#7AC74C!important;color:#203018!important}
+.type-ice{background:#96D9D6!important;color:#203536!important}
+.type-fighting{background:#C22E28!important}
+.type-poison{background:#A33EA1!important}
+.type-ground{background:#E2BF65!important;color:#342b17!important}
+.type-flying{background:#A98FF3!important;color:#29213f!important}
+.type-psychic{background:#F95587!important}
+.type-bug{background:#A6B91A!important;color:#28300a!important}
+.type-rock{background:#B6A136!important;color:#30290d!important}
+.type-ghost{background:#735797!important}
+.type-dragon{background:#6F35FC!important}
+.type-dark{background:#705746!important}
+.type-steel{background:#B7B7CE!important;color:#28283a!important}
+.type-fairy{background:#D685AD!important;color:#3c1e2d!important}
+
+</style>
+</head>
+<body>
+
+<header>
+<div>
+<div class="logo">GO IV Rank</div>
+<div class="subtitle">Pokémon GO PvP IV Calculator</div>
+</div>
+<div>🌐 English</div>
+</header>
+
+<main>
+<section class="panel">
+<h2>Pokémon Search</h2>
+<div class="search-container">
+<input type="text" id="pokemonSearch" placeholder="Search Pokémon..." autocomplete="off">
+<div id="results"></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>Pokémon Information</h2>
+<div id="pokemonInfo">
+<p class="placeholder">Select a Pokémon to see its information.</p>
+</div>
+
+<div id="evolutionSection" style="display:none;margin-top:30px">
+<h3 style="color:#65d6a5">Evolution Family</h3>
+<div id="evolutionList" class="evolution-list"></div>
+</div>
+
+<div id="regionalSection" style="display:none;margin-top:30px">
+<h3 style="color:#9be5f5">Regional Forms</h3>
+<div id="regionalList"></div>
+</div>
+</section>
+
+<div class="workspace-grid">
+<section class="panel" id="calculatorPanel">
+<h2>IV Calculator</h2>
+<p class="placeholder" id="calculatorPrompt">Select a Pokémon first, then enter its IV values.</p>
+<div class="iv-grid">
+  <div class="iv-field"><label for="attackIV">Attack IV (0–15)</label><input id="attackIV" type="number" min="0" max="15" value="0"></div>
+  <div class="iv-field"><label for="defenseIV">Defense IV (0–15)</label><input id="defenseIV" type="number" min="0" max="15" value="0"></div>
+  <div class="iv-field"><label for="hpIV">HP IV (0–15)</label><input id="hpIV" type="number" min="0" max="15" value="0"></div>
+</div>
+<button class="primary-button" id="calculateButton" type="button" disabled>Calculate IV Rank</button>
+<div class="iv-hint">Enter the three IV values shown in Pokémon GO. Each value must be between 0 and 15.</div>
+<div id="calcError" class="calc-error"></div>
+</section>
+
+<section class="panel" id="leaguePanel">
+<h2>League Results</h2>
+<p class="placeholder" id="leaguePrompt">Your Pokémon's league ranking will appear here after calculation.</p>
+<div class="league-tabs" id="leagueTabs">
+  <button class="league-tab active" data-league="Great League">Great League</button>
+  <button class="league-tab" data-league="Ultra League">Ultra League</button>
+  <button class="league-tab" data-league="Master League">Master League</button>
+  <button class="league-tab" data-league="Little Cup">Little Cup</button>
+</div>
+<div id="leagueOutput"></div>
+</section>
+</div>
+</main>
+
+<footer>GO IV Rank – Pokémon GO IV Calculator</footer>
+
+<script src="app.js"></script>
+<script>
+const searchInput=document.getElementById("pokemonSearch");
+const resultsBox=document.getElementById("results");
+const pokemonInfo=document.getElementById("pokemonInfo");
+const calculatorPanel=document.getElementById("calculatorPanel");
+const calculatorNodes=[...calculatorPanel.children];
+const evolutionSection=document.getElementById("evolutionSection");
+const evolutionList=document.getElementById("evolutionList");
+const regionalSection=document.getElementById("regionalSection");
+const regionalList=document.getElementById("regionalList");
+
+let allPokemon=[];
+let selectedPokemon=null;
+let selectedLeague="Great League";
+let lastLeagueResults=null;
+
+const regionalTags=["alolan","galarian","hisuian","paldean"];
+
+searchInput.addEventListener("input",function(){
+const query=this.value.trim();
+resultsBox.innerHTML="";
+
+if(!query){
+resultsBox.style.display="none";
+return;
+}
+
+const matches=GOIVRank.searchPokemon(query).slice(0,30);
+
+if(matches.length===0){
+const empty=document.createElement("div");
+empty.className="result-item";
+empty.textContent="No Pokémon found.";
+resultsBox.appendChild(empty);
+resultsBox.style.display="block";
+return;
+}
+
+matches.forEach(pokemon=>{
+const item=document.createElement("div");
+item.className="result-item";
+
+const name=document.createElement("div");
+name.className="pokemon-name";
+name.textContent=pokemon.name;
+
+const number=document.createElement("div");
+number.className="pokemon-number";
+number.textContent="#"+pokemon.dex;
+
+item.append(name,number);
+item.addEventListener("click",()=>selectPokemon(pokemon));
+resultsBox.appendChild(item);
+});
+
+resultsBox.style.display="block";
+});
+
+function selectPokemon(pokemon){
+selectedPokemon=pokemon;
+lastLeagueResults=null;
+searchInput.value=pokemon.name;
+resultsBox.style.display="none";
+renderPokemonInfo(pokemon);
+renderEvolutionFamily(pokemon);
+renderRegionalForms(pokemon);
+ document.getElementById("calculateButton").disabled=false;
+ document.getElementById("calculatorPrompt").textContent=pokemon.name+" selected. Enter its Attack, Defense and HP IV values.";
+ document.getElementById("leaguePrompt").textContent="Calculate to see the ranking for "+pokemon.name+".";
+ document.getElementById("leagueOutput").innerHTML="";
+}
+
+
+function getPokemonArtworkId(pokemon){
+ const regionalArtworkIds={
+  vulpix_alolan:10103,
+  ninetales_alolan:10104
+ };
+ return regionalArtworkIds[pokemon.speciesId]||pokemon.dex;
+}
+
+function renderPokemonInfo(pokemon){
+pokemonInfo.innerHTML="";
+
+const hero=document.createElement("div");
+hero.className="pokemon-hero";
+
+const calculatorColumn=document.createElement("div");
+calculatorColumn.className="hero-calculator";
+calculatorNodes.forEach(node=>calculatorColumn.appendChild(node));
+calculatorPanel.style.display="none";
+
+const artWrap=document.createElement("div");
+artWrap.className="pokemon-art-wrap";
+const art=document.createElement("img");
+art.className="pokemon-art";
+art.alt=pokemon.name+" official artwork";
+art.loading="lazy";
+art.src=`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${getPokemonArtworkId(pokemon)}.png`;
+art.onerror=()=>{
+    art.onerror=null;
+    art.src=`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${getPokemonArtworkId(pokemon)}.png`;
+};
+artWrap.appendChild(art);
+
+const identity=document.createElement("div");
+const heading=document.createElement("h3");
+heading.className="pokemon-title";
+heading.textContent=pokemon.name;
+const dex=document.createElement("div");
+dex.className="pokemon-dex";
+dex.textContent="POKÉDEX  #"+String(pokemon.dex).padStart(4,"0");
+const typeWrap=document.createElement("div");
+typeWrap.className="type-badges";
+(pokemon.types||[]).filter(type=>type&&type!=="none").forEach(type=>{
+    const badge=document.createElement("span");
+    badge.className="type type-"+type.toLowerCase();
+    badge.textContent=type;
+    typeWrap.appendChild(badge);
+});
+identity.append(heading,dex,typeWrap);
+hero.append(artWrap,identity,calculatorColumn);
+pokemonInfo.appendChild(hero);
+
+const grid=document.createElement("div");
+grid.className="info-grid";
+const values=[
+["Pokédex", "#"+pokemon.dex],
+["Attack",pokemon.attack],
+["Defense",pokemon.defense],
+["HP",pokemon.hp]
+];
+values.forEach(([label,value])=>{
+    const item=document.createElement("div");
+    item.className="info-item";
+    const title=document.createElement("div");
+    title.className="info-label";
+    title.textContent=label;
+    const content=document.createElement("div");
+    content.className="info-value";
+    content.textContent=value;
+    item.append(title,content);
+    grid.appendChild(item);
+});
+pokemonInfo.appendChild(grid);
+}
+
+function addEvolutionButtonContent(button,member){
+const image=document.createElement("img");
+image.alt="";
+image.loading="lazy";
+image.src=`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${getPokemonArtworkId(member)}.png`;
+image.onerror=()=>{
+ image.onerror=null;
+ image.src=`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${getPokemonArtworkId(member)}.png`;
+};
+const name=document.createElement("span");
+name.className="evolution-name";
+name.textContent=member.name;
+button.append(image,name);
+}
+
+function renderEvolutionFamily(pokemon){
+evolutionList.innerHTML="";
+
+const byId=new Map(allPokemon.map(item=>[item.speciesId,item]));
+const visited=new Set([pokemon.speciesId]);
+const ancestors=[];
+const descendants=[];
+
+// Find normal evolution ancestors.
+let current=pokemon;
+
+while(current.parent){
+const parent=byId.get(current.parent);
+if(!parent||visited.has(parent.speciesId))break;
+
+ancestors.unshift(parent);
+visited.add(parent.speciesId);
+current=parent;
+}
+
+// Find normal evolution descendants.
+function addDescendants(item){
+(item.evolutions||[]).forEach(id=>{
+const child=byId.get(id);
+if(!child||visited.has(child.speciesId))return;
+
+visited.add(child.speciesId);
+descendants.push(child);
+addDescendants(child);
+});
+}
+
+addDescendants(pokemon);
+
+const normalChain=[...ancestors,pokemon,...descendants];
+
+// Include Mega forms whose parent belongs to this evolution chain.
+const chainIds=new Set(normalChain.map(item=>item.speciesId));
+
+const megaForms=allPokemon.filter(item=>
+(item.tags||[]).includes("mega")&&
+item.parent&&
+chainIds.has(item.parent)&&
+!visited.has(item.speciesId)
+);
+
+const chain=[...normalChain,...megaForms];
+
+if(chain.length<=1){
+evolutionSection.style.display="none";
+return;
+}
+
+evolutionSection.style.display="block";
+
+chain.forEach((member,index)=>{
+const button=document.createElement("button");
+button.className="evolution-button";
+
+if((member.tags||[]).includes("mega")){
+button.classList.add("mega");
+}
+
+if(member.speciesId===pokemon.speciesId){
+button.classList.add("active");
+}
+
+addEvolutionButtonContent(button,member);
+button.addEventListener("click",()=>selectPokemon(member));
+evolutionList.appendChild(button);
+
+if(index<chain.length-1){
+const arrow=document.createElement("span");
+arrow.className="evolution-arrow";
+arrow.textContent="→";
+evolutionList.appendChild(arrow);
+}
+});
+}
+
+function renderRegionalForms(pokemon){
+regionalList.innerHTML="";
+
+const familyId=pokemon.familyId;
+
+if(!familyId){
+regionalSection.style.display="none";
+return;
+}
+
+// Get regional forms belonging to the same family.
+// Shadow and Mega forms are excluded from this section.
+const regionalPokemon=allPokemon.filter(item=>{
+const tags=item.tags||[];
+
+return item.familyId===familyId &&
+tags.some(tag=>regionalTags.includes(tag)) &&
+!tags.includes("shadow") &&
+!tags.includes("mega");
+});
+
+if(regionalPokemon.length===0){
+regionalSection.style.display="none";
+return;
+}
+
+// Build separate evolution branches for each regional form.
+const regionalIds=new Set(regionalPokemon.map(item=>item.speciesId));
+const byId=new Map(allPokemon.map(item=>[item.speciesId,item]));
+const visited=new Set();
+const groups=[];
+
+function getRegionName(member){
+const tags=member.tags||[];
+const tag=regionalTags.find(value=>tags.includes(value));
+if(!tag)return "Regional Form";
+return tag.charAt(0).toUpperCase()+tag.slice(1);
+}
+
+function buildRegionalChain(start){
+const chain=[];
+let current=start;
+
+while(current&&!visited.has(current.speciesId)){
+visited.add(current.speciesId);
+chain.push(current);
+
+const next=(current.evolutions||[])
+.map(id=>byId.get(id))
+.find(child=>
+child&&
+regionalIds.has(child.speciesId)&&
+!visited.has(child.speciesId)
+);
+
+current=next||null;
+}
+
+return chain;
+}
+
+// Start from regional forms without a regional parent.
+const roots=regionalPokemon.filter(item=>
+!item.parent||
+!regionalIds.has(item.parent)
+);
+
+roots.forEach(root=>{
+if(visited.has(root.speciesId))return;
+
+const chain=buildRegionalChain(root);
+if(chain.length)groups.push(chain);
+});
+
+// Include any remaining regional entries not reached from a root.
+regionalPokemon.forEach(item=>{
+if(visited.has(item.speciesId))return;
+
+const chain=buildRegionalChain(item);
+if(chain.length)groups.push(chain);
+});
+
+if(groups.length===0){
+regionalSection.style.display="none";
+return;
+}
+
+regionalSection.style.display="block";
+
+groups.forEach(chain=>{
+const group=document.createElement("div");
+group.className="regional-group";
+
+const title=document.createElement("div");
+title.className="regional-title";
+title.textContent=getRegionName(chain[0])+" Form";
+group.appendChild(title);
+
+const description=document.createElement("div");
+description.className="regional-description";
+description.textContent="Regional evolution line";
+group.appendChild(description);
+
+const row=document.createElement("div");
+row.className="evolution-list";
+
+chain.forEach((member,index)=>{
+const button=document.createElement("button");
+button.className="evolution-button regional";
+
+if(member.speciesId===pokemon.speciesId){
+button.classList.add("active");
+}
+
+addEvolutionButtonContent(button,member);
+button.addEventListener("click",()=>selectPokemon(member));
+row.appendChild(button);
+
+if(index<chain.length-1){
+const arrow=document.createElement("span");
+arrow.className="evolution-arrow";
+arrow.textContent="→";
+row.appendChild(arrow);
+}
+});
+
+group.appendChild(row);
+regionalList.appendChild(group);
+});
+}
+
+function readIVValues(){
+ const ids=["attackIV","defenseIV","hpIV"];
+ const values=ids.map(id=>Number(document.getElementById(id).value));
+ if(ids.some((id,index)=>document.getElementById(id).value.trim()===""||!Number.isInteger(values[index])||values[index]<0||values[index]>15)){
+  throw new Error("Please enter whole numbers from 0 to 15 for all three IV values.");
+ }
+ return values;
+}
+
+function formatStat(value){return Number(value).toFixed(1);}
+
+function renderLeagueResults(data,league){
+ const selected=data.selected;
+ const output=document.getElementById("leagueOutput");
+ const top30=data.top30||[];
+ const selectedRow=`
+  <tr class="selected-row your-pokemon-row">
+   <td>#${selected.rank} <span class="you-label">YOUR POKÉMON</span></td>
+   <td>${selected.attackIV}/${selected.defenseIV}/${selected.hpIV}</td>
+   <td>${selected.level}</td>
+   <td>${selected.cp}</td>
+   <td>${formatStat(selected.pvpAttack)}</td>
+   <td>${formatStat(selected.pvpDefense)}</td>
+   <td>${selected.pvpHp}</td>
+   <td>${Math.round(selected.statProduct/1000)}</td>
+  </tr>`;
+ const topRows=top30
+  .filter(row=>!(
+    row.attackIV===selected.attackIV&&
+    row.defenseIV===selected.defenseIV&&
+    row.hpIV===selected.hpIV
+  ))
+  .map(row=>{
+   return `<tr class="${row.rank<=3?'top-row':''}"><td>#${row.rank}</td><td>${row.attackIV}/${row.defenseIV}/${row.hpIV}</td><td>${row.level}</td><td>${row.cp}</td><td>${formatStat(row.pvpAttack)}</td><td>${formatStat(row.pvpDefense)}</td><td>${row.pvpHp}</td><td>${Math.round(row.statProduct/1000)}</td></tr>`;
+  }).join("");
+
+ const effects=getTypeEffects(selectedPokemon.types||[]);
+ output.innerHTML=`
+  <h3 class="stats-title top30-title">Top 30 – ${league}</h3>
+  <div class="rank-table-wrap"><table class="rank-table">
+   <thead><tr><th>Rank</th><th>IV</th><th>Level</th><th>CP</th><th>Attack</th><th>Defense</th><th>Stamina</th><th>Overall</th></tr></thead>
+   <tbody>${selectedRow}${topRows}</tbody>
+  </table></div>
+  <section class="type-effects-panel">
+   <h3 class="type-effects-heading">Type Matchups</h3>
+   <div class="type-effects-grid">
+    <div class="type-effect-card weaknesses">
+     <h4>Weaknesses</h4>
+     <div class="type-effect-list">${renderTypeEffectItems(effects.weaknesses)}</div>
+    </div>
+    <div class="type-effect-card resistances">
+     <h4>Resistances</h4>
+     <div class="type-effect-list">${renderTypeEffectItems(effects.resistances)}</div>
+    </div>
+   </div>
+  </section>`;
+}
+
+function renderTypeEffectItems(effects){
+ if(!effects.length)return '<span class="type-effect-none">None</span>';
+ return effects.map(effect=>`
+  <span class="type-effect-chip">
+   <strong>×${formatMultiplier(effect.multiplier)}</strong>
+   <span>${capitalize(effect.type)}</span>
+  </span>`).join("");
+}
+
+function capitalize(value){
+ return value.charAt(0).toUpperCase()+value.slice(1);
+}
+
+function formatMultiplier(value){
+ return Number(value).toFixed(3).replace(/0+$/,"").replace(/\.$/,"");
+}
+
+const typeChart={
+ normal:{resisted:["rock","steel"],immune:["ghost"]},
+ fire:{strong:["grass","ice","bug","steel"],resisted:["fire","water","rock","dragon"]},
+ water:{strong:["fire","ground","rock"],resisted:["water","grass","dragon"]},
+ electric:{strong:["water","flying"],resisted:["electric","grass","dragon"],immune:["ground"]},
+ grass:{strong:["water","ground","rock"],resisted:["fire","grass","poison","flying","bug","dragon","steel"]},
+ ice:{strong:["grass","ground","flying","dragon"],resisted:["fire","water","ice","steel"]},
+ fighting:{strong:["normal","ice","rock","dark","steel"],resisted:["poison","flying","psychic","bug","fairy"],immune:["ghost"]},
+ poison:{strong:["grass","fairy"],resisted:["poison","ground","rock","ghost"],immune:["steel"]},
+ ground:{strong:["fire","electric","poison","rock","steel"],resisted:["grass","bug"],immune:["flying"]},
+ flying:{strong:["grass","fighting","bug"],resisted:["electric","rock","steel"]},
+ psychic:{strong:["fighting","poison"],resisted:["psychic","steel"],immune:["dark"]},
+ bug:{strong:["grass","psychic","dark"],resisted:["fire","fighting","poison","flying","ghost","steel","fairy"]},
+ rock:{strong:["fire","ice","flying","bug"],resisted:["fighting","ground","steel"]},
+ ghost:{strong:["psychic","ghost"],resisted:["dark"],immune:["normal"]},
+ dragon:{strong:["dragon"],resisted:["steel"],immune:["fairy"]},
+ dark:{strong:["psychic","ghost"],resisted:["fighting","dark","fairy"]},
+ steel:{strong:["ice","rock","fairy"],resisted:["fire","water","electric","steel"]},
+ fairy:{strong:["fighting","dragon","dark"],resisted:["fire","poison","steel"]}
+};
+const allTypes=["normal","fire","water","electric","grass","ice","fighting","poison","ground","flying","psychic","bug","rock","ghost","dragon","dark","steel","fairy"];
+
+function getTypeMultiplier(attackingType,defendingTypes){
+ const matchup=typeChart[attackingType];
+ if(!matchup)return 1;
+ let multiplier=1;
+ defendingTypes.forEach(defender=>{
+  if(matchup.immune?.includes(defender))multiplier*=0.390625;
+  else if(matchup.strong?.includes(defender))multiplier*=1.6;
+  else if(matchup.resisted?.includes(defender))multiplier*=0.625;
+ });
+ return multiplier;
+}
+
+function getTypeEffects(defendingTypes){
+ const weaknesses=[],resistances=[];
+ allTypes.forEach(type=>{
+  const multiplier=getTypeMultiplier(type,defendingTypes);
+  if(multiplier>1)weaknesses.push({type,multiplier});
+  else if(multiplier<1)resistances.push({type,multiplier});
+ });
+ return {weaknesses,resistances};
+}
+function calculateCurrentLeague(){
+ const error=document.getElementById("calcError");
+ error.textContent="";
+ if(!selectedPokemon){error.textContent="Please select a Pokémon first.";return;}
+ const button=document.getElementById("calculateButton");
+ try{
+  const [atk,def,hp]=readIVValues();
+  button.disabled=true;
+  button.textContent="Calculating...";
+  // Allow the browser to paint the loading state before the ranking calculation.
+  setTimeout(()=>{
+   try{
+    const data=GOIVRank.calculateLeagueDetailsFor(selectedPokemon,atk,def,hp,selectedLeague);
+    lastLeagueResults=data;
+    renderLeagueResults(data,selectedLeague);
+    document.getElementById("leaguePrompt").textContent=selectedPokemon.name+" · " + selectedLeague;
+   }catch(e){error.textContent=e.message||"Calculation failed.";}
+   finally{button.disabled=false;button.textContent="Calculate IV Rank";}
+  },30);
+ }catch(e){error.textContent=e.message;}
+}
+
+document.getElementById("calculateButton").addEventListener("click",calculateCurrentLeague);
+["attackIV","defenseIV","hpIV"].forEach(id=>{
+ document.getElementById(id).addEventListener("keydown",event=>{if(event.key==="Enter")calculateCurrentLeague();});
+});
+document.querySelectorAll(".league-tab").forEach(tab=>{
+ tab.addEventListener("click",()=>{
+  document.querySelectorAll(".league-tab").forEach(item=>item.classList.remove("active"));
+  tab.classList.add("active");
+  selectedLeague=tab.dataset.league;
+  if(selectedPokemon)calculateCurrentLeague();
+ });
+});
+
+document.addEventListener("click",event=>{
+if(!event.target.closest(".search-container")){
+resultsBox.style.display="none";
+}
+});
+
+GOIVRank.loadPokemon()
+.then(pokemon=>{
+allPokemon=pokemon;
+console.log("Pokémon count:",pokemon.length);
+})
+.catch(error=>{
+console.error("Pokémon loading error:",error);
+pokemonInfo.textContent="Pokémon data could not be loaded.";
+});
+</script>
+</body>
+</html>
