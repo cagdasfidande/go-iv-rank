@@ -367,6 +367,7 @@ header>div:last-child{position:absolute;right:5%;top:18px;width:auto;text-align:
  .pokemon-type-effects .type-effects-grid{grid-template-columns:1fr}
 }
 
+.encounter-field{margin:0 0 12px}.encounter-select{width:100%;padding:10px 12px;border:1px solid #d8d4c8;border-radius:9px;background:#fffdf7;color:#303943;font:inherit}.pvp-move-star{color:#d49b16;font-size:13px;margin-left:4px;vertical-align:1px;cursor:help}.rank-table-wrap{scroll-margin-top:24px}
 </style>
 </head>
 <body>
@@ -406,6 +407,7 @@ header>div:last-child{position:absolute;right:5%;top:18px;width:auto;text-align:
 <section class="panel" id="calculatorPanel">
 <h2>IV Calculator</h2>
 <p class="placeholder" id="calculatorPrompt">Select a Pokémon first, then enter its IV values.</p>
+<div class="iv-field encounter-field"><label for="encounterSource">Encounter Source</label><select id="encounterSource" class="encounter-select"><option value="0">Wild (0/0/0)</option><option value="4">Weather Boosted (4/4/4)</option><option value="10">Raid / Egg / Research (10/10/10)</option><option value="1">Trade – Good Friends (1/1/1)</option><option value="2">Trade – Great Friends (2/2/2)</option><option value="3">Trade – Ultra Friends (3/3/3)</option><option value="5">Trade – Best Friends (5/5/5)</option><option value="12">Lucky Trade (12/12/12)</option></select></div>
 <div class="iv-grid">
   <div class="iv-field"><label for="attackIV">Attack IV (0–15)</label><input id="attackIV" type="number" min="0" max="15" placeholder=""></div>
   <div class="iv-field"><label for="defenseIV">Defense IV (0–15)</label><input id="defenseIV" type="number" min="0" max="15" placeholder=""></div>
@@ -500,6 +502,10 @@ renderPokemonInfo(pokemon);
 renderEvolutionFamily(pokemon);
 renderRegionalForms(pokemon);
  document.getElementById("calculateButton").disabled=false;
+ const sourceSelect=document.getElementById("encounterSource");
+ const untradeableMythical=(pokemon.tags||[]).includes("mythical")&&(pokemon.tags||[]).includes("untradeable");
+ [...sourceSelect.options].forEach(option=>{ option.disabled=untradeableMythical && Number(option.value)!==10; });
+ sourceSelect.value=untradeableMythical?"10":"0";
  document.getElementById("calculatorPrompt").textContent=pokemon.name+" selected. Enter its Attack, Defense and HP IV values.";
  document.getElementById("leaguePrompt").textContent="Calculate to see the ranking for "+pokemon.name+".";
  document.getElementById("leagueOutput").innerHTML="";
@@ -509,7 +515,11 @@ renderRegionalForms(pokemon);
 function getPokemonArtworkId(pokemon){
  const regionalArtworkIds={
   vulpix_alolan:10103,
-  ninetales_alolan:10104
+  ninetales_alolan:10104,
+  deoxys_attack:10001,
+  deoxys_defense:10002,
+  deoxys_speed:10003,
+  weezing_galarian:10167
  };
  return regionalArtworkIds[pokemon.speciesId]||pokemon.dex;
 }
@@ -561,7 +571,12 @@ function renderRecommendedMoves(pokemon,league){
   const display=raw.replace(/_/g," ").replace(/\s+/g," ").toLowerCase().replace(/\b\w/g,char=>char.toUpperCase());
   const type=String(details?.type||"").toLowerCase();
   const palette=typeColors[type]||["#ece9df","#303943"];
-  return '<span class="pvp-move-chip" style="background:'+palette[0]+';color:'+palette[1]+';text-shadow:none;border:0">'+escapeHtml(display)+'</span>';
+  const moveId=String(move||"").toUpperCase().replace(/ /g,"_");
+  const elite=(pokemon.eliteMoves||[]).some(value=>String(value).toUpperCase()===moveId || String(value).toLowerCase()===raw.toLowerCase());
+  const legacy=(pokemon.legacyMoves||[]).some(value=>String(value).toUpperCase()===moveId || String(value).toLowerCase()===raw.toLowerCase());
+  const labels=[]; if(elite)labels.push("Elite TM move"); if(legacy)labels.push("Legacy move");
+  const star=labels.length?'<span class="pvp-move-star" title="'+escapeHtml(labels.join(" · "))+'" aria-label="'+escapeHtml(labels.join(" · "))+'">★</span>':'';
+  return '<span class="pvp-move-chip" style="background:'+palette[0]+';color:'+palette[1]+';text-shadow:none;border:0">'+escapeHtml(display)+star+'</span>';
  };
  const fastMoves=Array.isArray(pokemon.fastMoves)?pokemon.fastMoves:[];
  const chargedMoves=Array.isArray(pokemon.chargedMoves)?pokemon.chargedMoves:[];
@@ -1009,10 +1024,12 @@ function calculateCurrentLeague(){
   // Allow the browser to paint the loading state before the ranking calculation.
   setTimeout(()=>{
    try{
-    const data=GOIVRank.calculateLeagueDetailsFor(selectedPokemon,atk,def,hp,selectedLeague);
+    const minIV=Number(document.getElementById("encounterSource").value||0);
+    const data=GOIVRank.calculateLeagueDetailsFor(selectedPokemon,atk,def,hp,selectedLeague,minIV);
     lastLeagueResults=data;
     renderLeagueResults(data,selectedLeague);
     document.getElementById("leaguePrompt").textContent=selectedPokemon.name+" · " + selectedLeague;
+    requestAnimationFrame(()=>document.getElementById("leagueOutput").scrollIntoView({behavior:"smooth",block:"start"}));
    }catch(e){error.textContent=e.message||"Calculation failed.";}
    finally{button.disabled=false;button.textContent=window.goIVTranslate?window.goIVTranslate("calculate"):"Calculate IV Rank";}
   },30);
@@ -1020,6 +1037,7 @@ function calculateCurrentLeague(){
 }
 
 document.getElementById("calculateButton").addEventListener("click",calculateCurrentLeague);
+document.getElementById("encounterSource").addEventListener("change",()=>{if(selectedPokemon)calculateCurrentLeague();});
 ["attackIV","defenseIV","hpIV"].forEach(id=>{
  document.getElementById(id).addEventListener("keydown",event=>{if(event.key==="Enter")calculateCurrentLeague();});
 });
@@ -1065,7 +1083,7 @@ rank:"Rank",iv:"IV",level:"Level",cp:"CP",stamina:"Stamina",overall:"Overall",
 yourPokemon:"YOUR POKÉMON",top30:"Top 30",matchups:"Type Matchups",weaknesses:"Weaknesses",
 resistances:"Resistances",none:"None",regionalForm:"Regional Form",regionalLine:"Regional evolution line",
 selectFirstError:"Please select a Pokémon first.",invalidIV:"Please enter whole numbers from 0 to 15 for all three IV values.",
-loadError:"Pokémon data could not be loaded.",calculationFailed:"Calculation failed.",searchPlaceholder:"Search Pokémon..."
+loadError:"Pokémon data could not be loaded.",calculationFailed:"Calculation failed.",searchPlaceholder:"Search Pokémon...",encounter:"Encounter Source",wild:"Wild (0/0/0)",weather:"Weather Boosted (4/4/4)",raidResearch:"Raid / Egg / Research (10/10/10)",goodTrade:"Trade – Good Friends (1/1/1)",greatTrade:"Trade – Great Friends (2/2/2)",ultraTrade:"Trade – Ultra Friends (3/3/3)",bestTrade:"Trade – Best Friends (5/5/5)",luckyTrade:"Lucky Trade (12/12/12)"
 },
 de:{
 search:"Pokémon-Suche",info:"Pokémon-Informationen",selectPokemon:"Wähle ein Pokémon aus, um seine Informationen anzuzeigen.",
@@ -1079,7 +1097,7 @@ rank:"Rang",iv:"IV",level:"Level",cp:"WP",stamina:"Ausdauer",overall:"Gesamt",
 yourPokemon:"DEIN POKÉMON",top30:"Top 30",matchups:"Typen-Matchups",weaknesses:"Schwächen",
 resistances:"Resistenzen",none:"Keine",regionalForm:"Regionale Form",regionalLine:"Regionale Entwicklungslinie",
 selectFirstError:"Bitte wähle zuerst ein Pokémon aus.",invalidIV:"Bitte gib für alle drei IV-Werte ganze Zahlen zwischen 0 und 15 ein.",
-loadError:"Pokémon-Daten konnten nicht geladen werden.",calculationFailed:"Berechnung fehlgeschlagen.",searchPlaceholder:"Pokémon suchen..."
+loadError:"Pokémon-Daten konnten nicht geladen werden.",calculationFailed:"Berechnung fehlgeschlagen.",searchPlaceholder:"Pokémon suchen...",encounter:"Begegnungsquelle",wild:"Wild (0/0/0)",weather:"Wetterverstärkt (4/4/4)",raidResearch:"Raid / Ei / Forschung (10/10/10)",goodTrade:"Tausch – Gute Freunde (1/1/1)",greatTrade:"Tausch – Superfreunde (2/2/2)",ultraTrade:"Tausch – Hyperfreunde (3/3/3)",bestTrade:"Tausch – Beste Freunde (5/5/5)",luckyTrade:"Glückstausch (12/12/12)"
 },
 tr:{
 search:"Pokémon Arama",info:"Pokémon Bilgileri",selectPokemon:"Bilgilerini görmek için bir Pokémon seç.",
@@ -1093,7 +1111,7 @@ rank:"Sıra",iv:"IV",level:"Seviye",cp:"CP",stamina:"Dayanıklılık",overall:"G
 yourPokemon:"POKÉMON'UN",top30:"İlk 30",matchups:"Tür Eşleşmeleri",weaknesses:"Zayıflıklar",
 resistances:"Dirençler",none:"Yok",regionalForm:"Bölgesel Form",regionalLine:"Bölgesel evrim zinciri",
 selectFirstError:"Lütfen önce bir Pokémon seç.",invalidIV:"Lütfen üç IV değerinin tamamı için 0 ile 15 arasında tam sayı gir.",
-loadError:"Pokémon verileri yüklenemedi.",calculationFailed:"Hesaplama başarısız oldu.",searchPlaceholder:"Pokémon ara..."
+loadError:"Pokémon verileri yüklenemedi.",calculationFailed:"Hesaplama başarısız oldu.",searchPlaceholder:"Pokémon ara...",encounter:"Elde Etme Yöntemi",wild:"Vahşi (0/0/0)",weather:"Hava Takviyeli (4/4/4)",raidResearch:"Raid / Yumurta / Araştırma (10/10/10)",goodTrade:"Takas – İyi Arkadaş (1/1/1)",greatTrade:"Takas – Çok İyi Arkadaş (2/2/2)",ultraTrade:"Takas – Harika Arkadaş (3/3/3)",bestTrade:"Takas – En İyi Arkadaş (5/5/5)",luckyTrade:"Şanslı Takas (12/12/12)"
 },
 es:{
 search:"Buscar Pokémon",info:"Información del Pokémon",selectPokemon:"Selecciona un Pokémon para ver su información.",
@@ -1107,7 +1125,7 @@ rank:"Rango",iv:"IV",level:"Nivel",cp:"PC",stamina:"Resistencia",overall:"Total"
 yourPokemon:"TU POKÉMON",top30:"Top 30",matchups:"Enfrentamientos de tipos",weaknesses:"Debilidades",
 resistances:"Resistencias",none:"Ninguna",regionalForm:"Forma regional",regionalLine:"Línea evolutiva regional",
 selectFirstError:"Primero selecciona un Pokémon.",invalidIV:"Introduce números enteros entre 0 y 15 para los tres valores IV.",
-loadError:"No se pudieron cargar los datos de Pokémon.",calculationFailed:"Error en el cálculo.",searchPlaceholder:"Buscar Pokémon..."
+loadError:"No se pudieron cargar los datos de Pokémon.",calculationFailed:"Error en el cálculo.",searchPlaceholder:"Buscar Pokémon...",encounter:"Fuente de encuentro",wild:"Salvaje (0/0/0)",weather:"Clima potenciado (4/4/4)",raidResearch:"Incursión / Huevo / Investigación (10/10/10)",goodTrade:"Intercambio – Buenos amigos (1/1/1)",greatTrade:"Intercambio – Grandes amigos (2/2/2)",ultraTrade:"Intercambio – Ultraamigos (3/3/3)",bestTrade:"Intercambio – Mejores amigos (5/5/5)",luckyTrade:"Intercambio con suerte (12/12/12)"
 }
 };
 let lang=localStorage.getItem("goIVRankLanguage");
@@ -1131,6 +1149,8 @@ set("#pokemonInfo .placeholder","selectPokemon");
 set("#calculatorPrompt","chooseFirst");set("#leaguePrompt","leaguePrompt");
 set(".iv-hint","hint");
 const search=document.getElementById("pokemonSearch");if(search)search.placeholder=t("searchPlaceholder");
+const encounterLabel=document.querySelector('label[for="encounterSource"]');if(encounterLabel)encounterLabel.textContent=t("encounter");
+const encounter=document.getElementById("encounterSource");if(encounter){const keys=["wild","weather","raidResearch","goodTrade","greatTrade","ultraTrade","bestTrade","luckyTrade"];[...encounter.options].forEach((option,index)=>option.textContent=t(keys[index]));}
 const labels={attackIV:"attack",defenseIV:"defense",hpIV:"hp"};
 Object.entries(labels).forEach(([id,key])=>{const el=document.querySelector('label[for="'+id+'"]');if(el)el.textContent=t(key);});
 const button=document.getElementById("calculateButton");if(button&&!button.disabled)button.textContent=t("calculate");

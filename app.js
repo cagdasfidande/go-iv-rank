@@ -61,7 +61,9 @@ const GOIVRank = (() => {
                     parent: family.parent || null,
 
                     // Mega, Shadow ve bölgesel form etiketleri
-                    tags: item.tags || []
+                    tags: item.tags || [],
+                    eliteMoves: item.eliteMoves || [],
+                    legacyMoves: item.legacyMoves || []
                 };
             });
 
@@ -173,13 +175,14 @@ const GOIVRank = (() => {
         defIV,
         hpIV,
         league,
-        limit
+        limit,
+        minIV = 0
     ) {
         const rankings = [];
 
-        for (let a = 0; a <= 15; a++) {
-            for (let d = 0; d <= 15; d++) {
-                for (let h = 0; h <= 15; h++) {
+        for (let a = minIV; a <= 15; a++) {
+            for (let d = minIV; d <= 15; d++) {
+                for (let h = minIV; h <= 15; h++) {
 
                     const result = limit === Infinity
                         ? calculateStats(pokemon, a, d, h, 50)
@@ -229,7 +232,8 @@ const GOIVRank = (() => {
         attackIV,
         defenseIV,
         hpIV,
-        league
+        league,
+        minIV = 0
     ) {
         if (
             ![attackIV, defenseIV, hpIV].every(
@@ -247,6 +251,10 @@ const GOIVRank = (() => {
             "Master League": Infinity
         };
 
+        if (![attackIV, defenseIV, hpIV].every(value => value >= minIV)) {
+            throw new Error("These IV values are below the minimum for the selected encounter source (" + minIV + "/" + minIV + "/" + minIV + ").");
+        }
+
         if (!(league in limits)) {
             throw new Error("Bilinmeyen lig: " + league);
         }
@@ -257,7 +265,8 @@ const GOIVRank = (() => {
             defenseIV,
             hpIV,
             league,
-            limits[league]
+            limits[league],
+            minIV
         );
     }
 
